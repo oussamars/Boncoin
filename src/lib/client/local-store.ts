@@ -124,3 +124,25 @@ export function restoreCartLine(line: CartLine, index: number) {
 export function cartCount(lines: CartLine[]) {
   return lines.reduce((n, l) => n + l.quantity, 0);
 }
+
+// ── Recent searches (this device only) ───────────────────────
+const MAX_RECENT = 6;
+const recentSchema = z.array(z.string().min(1).max(100)).max(MAX_RECENT);
+const EMPTY_RECENT: string[] = [];
+export const recentSearchesStore = createStore("bc:recent-searches:v1", recentSchema, EMPTY_RECENT);
+
+export function useRecentSearches() {
+  return recentSearchesStore.useValue();
+}
+
+/** Newest first, without duplicates (case and spacing ignored). */
+export function rememberSearch(query: string) {
+  const q = query.trim().replace(/\s+/g, " ").slice(0, 100);
+  if (q.length < 2) return;
+  const key = q.toLowerCase();
+  recentSearchesStore.set([q, ...recentSearchesStore.read().filter((r) => r.toLowerCase() !== key)].slice(0, MAX_RECENT));
+}
+
+export function clearRecentSearches() {
+  recentSearchesStore.set([]);
+}

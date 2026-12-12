@@ -72,7 +72,7 @@ an evidence-log entry, and a commit block for the user.
 | T0 | Foundation fixes + test harness: number format, app icon, stable seed IDs, nav 1024–1279, static H1 if possible, rate limiting (`proxy.ts`), axe a11y checks, web-design-guidelines + react-best-practices reviews, e2e for sort/variants/gallery/sheet | no console errors, 0 serious axe violations, IDs stable across reseeds, nav complete 1024–1600 | ☑ 2026-12-12 |
 | T1 | Search engine core: index, FR/Darija/Arabic dictionary, fuzzy (Damerau-Levenshtein), SKU, budget/capacity parser, ranking | all brief §6 examples correct, no hallucinated matches, p95 < 300 ms measured | ☑ 2026-12-12 |
 | T2 | Results + facets on search and category pages: URL state, category-specific filters, mobile drawer, active chips (incl. parsed budget), clear-all, no-results guidance | "search frigo, filter price" works on mobile + desktop, state survives reload | ☑ 2026-12-12 |
-| T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable | ☐ |
+| T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable || ☑ 2026-12-12 |
 | T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☐ |
 | T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☐ |
 | T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☐ |
@@ -159,4 +159,18 @@ Collections, Nouveautés and Promotions keep the plain listing (no facets) for n
 Added `npm run test:e2e:prod` (build + `next start` on :3100) as the reference run for milestones.
 
 **Known:** the sort select uses 14 px text on phones (15 px before), and iOS Safari zooms into form fields under 16 px. To review in the T11 polish pass.
+
+### 2026-12-12 · T3 Autocomplete
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 83/83 (new `suggest.test.ts`: 2-character minimum, partial words, Darija/Arabic/typos identical to the results page, capped lists with display-only fields, no guesses) |
+| E2E | `npm run test:e2e:prod` (twice) | 109 pass, 5 skipped by design. New `autocomplete.spec.ts` on desktop + mobile: rayons + products + "Voir les N résultats", arrows / Enter / Escape with `aria-activedescendant`, Enter without selection searches and is remembered, recent searches + "Effacer l'historique", click a product, "Aucune suggestion", endpoint validation (400 / Arabic), form still works without JavaScript, axe on the open list |
+| Stress | `E2E_PROD=1 npx playwright test autocomplete --repeat-each=3` | 60/60 |
+| Code review | `/code-review medium` | 4 findings, all fixed with tests: in-page cache kept prices for the whole session (now expires after 60 s like the API), list collapsed after an earlier failed request, Enter during Arabic/accent composition picked a suggestion (test fails without the guard: verified), "Effacer l'historique" unreachable by keyboard (list now closes only when focus leaves the whole search) |
+| Screenshots | Playwright MCP 390 + 1440 | list under the field, thumbnails, prices, two-line names; typo "jacuzi" suggests spas |
+
+**Design:** `GET /api/search/suggest` (Zod, rate-limited, `private, max-age=60`) runs the same engine as `/search`, so suggestions never contradict the results page; approximate matches are not suggested.
+The field is an ARIA 1.2 combobox but still a GET form (works before hydration and without JavaScript). 150 ms debounce, aborted stale requests, a small in-page cache.
+Suggestions are fetched only while the list is open (a prefilled field on `/search` does not fetch on load). Recent searches (6) stay in this browser's localStorage.
 

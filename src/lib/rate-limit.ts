@@ -19,6 +19,8 @@ export const RATE_RULES = {
   productsRead: { limit: 600, windowMs: 60_000 },
   cartQuote: { limit: 600, windowMs: 60_000 },
   referenceLookup: { limit: 120, windowMs: 60_000 },
+  // One request per pause in typing (debounced), so a full store stays far below this.
+  searchSuggest: { limit: 600, windowMs: 60_000 },
 } satisfies Record<string, RateRule>;
 
 /** Upper bound on tracked keys, so rotating addresses cannot grow memory without limit. */

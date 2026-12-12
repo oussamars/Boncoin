@@ -37,7 +37,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
   return (
     <>
       <h1 className="type-h1 mt-4">{q ? <>Résultats pour « {q} »</> : "Rechercher"}</h1>
-      <SearchField className="mt-5 max-w-2xl" defaultValue={q} id="search-page-field" />
+      <SearchField key={q} className="mt-5 max-w-2xl" defaultValue={q} id="search-page-field" />
       {criteria.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-[0.9375rem] text-muted">Critères compris :</span>
