@@ -4,7 +4,7 @@ import { recordEvent } from "@/lib/events";
 import { normalizeQrCode } from "./code";
 import { findQrLabel } from "./repository";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export type LabelOutcome =
   | { ok: true; path: string; sessionId: string; storeSlug: string | null }

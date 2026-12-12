@@ -5,7 +5,7 @@ import { z } from "zod";
 import { prismaCatalog } from "@/lib/catalog/repository";
 import { normalizeQrCode } from "@/lib/qr/code";
 import { openLabel } from "@/lib/qr/open-label";
-import { SESSION_COOKIE, STORE_COOKIE, visitCookie } from "@/lib/store-mode";
+import { SESSION_COOKIE, sessionCookie, STORE_COOKIE, visitCookie } from "@/lib/store-mode";
 import { limitRequest } from "@/lib/rate-limit";
 
 const refSchema = z.string().trim().min(2).max(20).regex(/^[a-z0-9-]+$/i);
@@ -28,7 +28,7 @@ export async function lookupReference(_prev: LookupState, formData: FormData): P
     const jar = await cookies();
     const outcome = await openLabel(code, jar.get(SESSION_COOKIE)?.value, "saisie");
     if (outcome.ok) {
-      jar.set(SESSION_COOKIE, outcome.sessionId, visitCookie);
+      jar.set(SESSION_COOKIE, outcome.sessionId, sessionCookie);
       if (outcome.storeSlug) jar.set(STORE_COOKIE, outcome.storeSlug, visitCookie);
       redirect(outcome.path);
     }

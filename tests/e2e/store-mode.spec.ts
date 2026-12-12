@@ -34,7 +34,7 @@ test("the redirect is temporary, never cached, and records an anonymous scan", a
   expect(res.headers().location).toBe(`/products/${FRIDGE.slug}?mode=store&qr=${code}`);
   const cookies = res.headersArray().filter((h) => h.name.toLowerCase() === "set-cookie").map((h) => h.value);
   expect(cookies.some((c) => /^bc_store=agadir-tassila;.*HttpOnly/i.test(c))).toBe(true);
-  expect(cookies.some((c) => /^bc_sid=[0-9a-f-]{36};.*Max-Age=7200/i.test(c))).toBe(true);
+  expect(cookies.some((c) => /^bc_sid=[0-9a-f-]{36};.*Max-Age=1800/i.test(c))).toBe(true); // a session ends after 30 minutes without activity
 
   const events = await scansFor(code);
   expect(events.length).toBeGreaterThanOrEqual(before + 1);

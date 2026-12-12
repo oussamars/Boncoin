@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { openLabel } from "@/lib/qr/open-label";
 import { limitRequest } from "@/lib/rate-limit";
-import { SESSION_COOKIE, STORE_COOKIE, visitCookie } from "@/lib/store-mode";
+import { SESSION_COOKIE, sessionCookie, STORE_COOKIE, visitCookie } from "@/lib/store-mode";
 
 /**
  * Printed label → product in store mode. Temporary redirect, never cached (a label can be remapped or retired),
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/q/[code]">) 
   // Relative Location: always this site, whatever Host header reached the server.
   const res = new NextResponse(null, { status: 307, headers: { Location: outcome.path, "Cache-Control": "no-store" } });
   if (outcome.ok) {
-    res.cookies.set(SESSION_COOKIE, outcome.sessionId, visitCookie);
+    res.cookies.set(SESSION_COOKIE, outcome.sessionId, sessionCookie);
     if (outcome.storeSlug) res.cookies.set(STORE_COOKIE, outcome.storeSlug, visitCookie);
   }
   return res;

@@ -8,6 +8,7 @@ import { Gallery } from "@/components/product/gallery";
 import { ProductCard } from "@/components/product/product-card";
 import { CompareButton } from "@/components/product/compare-button";
 import { PurchasePanel } from "@/components/product/purchase-panel";
+import { TrackOnView } from "@/components/product/track-on-view";
 import { ShareButton } from "@/components/product/share-button";
 import { SpecTable } from "@/components/product/spec-table";
 import { StorePanel } from "@/components/store/store-panel";
@@ -95,6 +96,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
                 />
               </div>
               <CompareButton productId={product.id} title={product.title} variant="panel" className="mt-3" />
+              <TrackOnView type="PRODUCT_VIEW" productIds={[product.id]} />
               <Suspense fallback={null}>
                 <StorePanel product={product} />
               </Suspense>

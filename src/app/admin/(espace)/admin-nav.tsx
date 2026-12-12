@@ -7,6 +7,7 @@ import { cx } from "@/components/ui/cx";
 const items = [
   { href: "/admin/products", label: "Produits" },
   { href: "/admin/qr", label: "Étiquettes QR" },
+  { href: "/admin/analytics", label: "Statistiques" },
 ];
 
 /** Links, with the current section marked once the URL is known (the fallback has no marking). */

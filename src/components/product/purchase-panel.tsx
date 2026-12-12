@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import type { VariantData } from "@/lib/catalog/types";
 import { addToCart, MAX_QTY } from "@/lib/client/local-store";
+import { track } from "@/lib/client/track";
 import { buttonClass } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { StockLine } from "@/components/ui/stock-line";
@@ -105,6 +106,7 @@ function PurchasePanelInner({ productId, title, variants, compareAtMinor, basePr
           disabled={soldOut}
           onClick={() => {
             addToCart(variant.id, quantity);
+            track("ADD_TO_CART", [productId]);
             setAdded(true);
           }}
           className={buttonClass("primary", "lg", "min-w-48 flex-1")}

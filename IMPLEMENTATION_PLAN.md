@@ -77,7 +77,7 @@ an evidence-log entry, and a commit block for the user.
 | T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☑ 2026-12-12 |
 | T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☑ 2026-12-12 |
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☑ 2026-12-12 |
-| T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☐ |
+| T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☑ 2026-12-12 |
 | T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☐ |
 | T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☐ |
 | T11 | Vercel + Neon deploy, printed QR on a real phone, Lighthouse/a11y pass, FR/AR dictionary + RTL check, README, presentation script | brief definition of done on the HTTPS preview | ☐ |
@@ -240,4 +240,22 @@ price and quantity per line. Reference `DEMO-XXXXXX` (Crockford). The confirmati
 placed the order (httpOnly cookie listing its order ids). No payment, notification or fulfilment; delivery fees are shown as "à confirmer"
 (no policy invented) and the total covers items only. A `CHECKOUT_DEMO` event is recorded (anonymous session id, no contact data).
 **Known limits:** no order list in the admin yet (T8 counts checkouts); stock is not given back when a demo order is deleted.
+
+### 2026-12-12 · T8 Events and analytics
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 118/118 (new `analytics.test.ts`: periods, events kept apart from sessions, sessions never added across modes, empty state, product ranking) |
+| E2E | `npm run test:e2e:prod` (twice) | 186 pass, 12 skipped by design, 0 server errors. New `analytics.spec.ts`: product view counted once per session and 30 min (reload not recounted), add to cart, comparison of 2 products, anonymous httpOnly session cookie, no identifying column in `Event`; scanned visit counted in store mode with the scan's session; stray store cookie stays online; `/api/events` refuses scans, bad ids, plain-text and cross-site posts, ignores unknown products; dashboard (period switch, tiles, top products, axe) and its 307 without a session; reset needs the confirmation box |
+| Stress | `E2E_PROD=1 npx playwright test analytics --repeat-each=3 --workers=2` | 36/36 |
+| Manual | scripted reset on the dev database | "250 événements supprimés", empty state shown, 0 rows left |
+| Code review | `/code-review medium` | 3 findings, all fixed: typed label codes kept a 2 h session (now 30 min like scans), other sites could inflate counts with plain-text posts (JSON + same-origin required), any `bc_store` cookie counted as in store (now only the real store, also for checkouts) |
+| Screenshots | scripted, 1440/768/390/360 + empty state | tiles, tables (scroll inside a focusable region on phones), reset; 0 overflow |
+
+**Rules (shown on the dashboard):** a session is a random id in an httpOnly cookie, ended by 30 minutes without activity; it is a
+device, not a person. Views, comparisons (products shown in a comparison of 2+) and add-to-cart count once per session, product and
+30 minutes; every scan and every demo checkout counts. No IP, user agent, fingerprint or contact data is stored; no sale is attributed
+to a scan. Counts are real rows only (tests and the team's own trials included), with a confirmed "reset counters" before a presentation.
+**Known limits:** dedupe is best effort (two beacons in the same instant may both count); a visitor blocking cookies gets a new session
+per event; bots that run JavaScript are counted.
 

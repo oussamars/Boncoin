@@ -75,7 +75,7 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin/p
       {rows.length === 0 ? (
         <p className="mt-3 rounded-(--radius-frame) bg-sand p-5 text-muted">Aucun produit ne correspond à ces critères.</p>
       ) : (
-        <div className="relative mt-3 overflow-x-auto rounded-(--radius-frame) border border-line bg-white">
+        <div tabIndex={0} role="region" aria-label="Produits du catalogue" className="relative mt-3 overflow-x-auto rounded-(--radius-frame) border border-line bg-white focus-visible:outline-2 focus-visible:outline-navy">
           <table className="w-full min-w-[44rem] text-left text-[0.9375rem]">
             <caption className="sr-only">Produits du catalogue de démonstration</caption>
             <thead className="bg-sand/60 text-sm text-muted">

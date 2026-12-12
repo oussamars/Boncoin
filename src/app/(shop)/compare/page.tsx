@@ -7,6 +7,7 @@ import { Frame } from "@/components/ui/frame";
 import { Price } from "@/components/ui/price";
 import { Tag } from "@/components/ui/tag";
 import { cx } from "@/components/ui/cx";
+import { TrackOnView } from "@/components/product/track-on-view";
 import { buildComparison, compareAlternatives, hasPriceRange, type Comparison } from "@/lib/catalog/compare";
 import { getSearchDocuments } from "@/lib/catalog/queries";
 import type { ProductCardData } from "@/lib/catalog/types";
@@ -60,6 +61,7 @@ async function CompareContent({ searchParams }: { searchParams: Promise<Params> 
   return (
     <>
       <SyncCompare ids={shownIds} />
+      {shownIds.length >= 2 && <TrackOnView type="COMPARE" productIds={shownIds} />}
       {missing > 0 && (
         <p className="mt-4 rounded-(--radius-control) bg-sand px-4 py-3 text-[0.9375rem]">
           {missing > 1 ? `${missing} produits ne sont plus au catalogue et ont été retirés.` : "Un produit n'est plus au catalogue et a été retiré."}

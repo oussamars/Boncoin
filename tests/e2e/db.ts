@@ -74,3 +74,13 @@ export async function deleteOrdersWith(variantId: string, keep: number) {
     [variantId, keep],
   );
 }
+
+export async function eventsForSession(sessionId: string): Promise<EventRow[]> {
+  const { rows } = await pool.query(`SELECT * FROM "Event" WHERE "sessionId" = $1 ORDER BY "createdAt"`, [sessionId]);
+  return rows;
+}
+
+export async function eventColumns(): Promise<string[]> {
+  const { rows } = await pool.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'Event' ORDER BY column_name`);
+  return rows.map((r) => r.column_name);
+}

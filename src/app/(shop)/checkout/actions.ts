@@ -8,7 +8,7 @@ import { orderLinesSchema, parseCheckout, type CheckoutField } from "@/lib/order
 import { placeDemoOrder } from "@/lib/orders/create";
 import { ORDERS_COOKIE, rememberOrder } from "@/lib/orders/device";
 import { limitRequest } from "@/lib/rate-limit";
-import { SESSION_COOKIE, STORE_COOKIE } from "@/lib/store-mode";
+import { eventMode, SESSION_COOKIE, STORE_COOKIE } from "@/lib/store-mode";
 
 export type CheckoutState =
   | { status: "idle" }
@@ -52,6 +52,6 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   updateTag(CATALOG_TAG); // stock shown on product pages changed
   const jar = await cookies();
   jar.set(rememberOrder(jar.get(ORDERS_COOKIE)?.value, result.id));
-  await recordEvent({ type: "CHECKOUT_DEMO", mode: jar.get(STORE_COOKIE) ? "STORE" : "ONLINE", sessionId: jar.get(SESSION_COOKIE)?.value });
+  await recordEvent({ type: "CHECKOUT_DEMO", mode: await eventMode(jar.get(STORE_COOKIE)?.value), sessionId: jar.get(SESSION_COOKIE)?.value });
   return { status: "placed", orderId: result.id };
 }
