@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Browsers and crawlers that ignore <link rel="icon"> still ask for /favicon.ico.
+  async rewrites() {
+    return [{ source: "/favicon.ico", destination: "/icon.svg" }];
+  },
   async headers() {
     return [
       {

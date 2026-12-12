@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Camera } from "lucide-react";
 import { Breadcrumbs } from "@/components/listing/breadcrumbs";
 import { Container } from "@/components/ui/container";
-import { buttonClass } from "@/components/ui/button";
-import { lookupReference } from "./actions";
+import { ReferenceForm } from "./reference-form";
 
 export const metadata: Metadata = { title: "Scanner une étiquette" };
 
@@ -23,20 +22,7 @@ export default function ScannerPage() {
         <section>
           <h2 className="type-h3">Ou saisissez la référence</h2>
           <p className="mt-2 text-muted">Elle est imprimée sous le prix, par exemple BC-0034.</p>
-          <form action={lookupReference} className="mt-4 flex flex-wrap gap-3">
-            <label htmlFor="ref" className="sr-only">Référence produit</label>
-            <input
-              id="ref"
-              name="ref"
-              required
-              maxLength={20}
-              autoCapitalize="characters"
-              autoComplete="off"
-              placeholder="BC-0034"
-              className="h-12 w-48 rounded-(--radius-control) border border-line bg-white px-4 text-base uppercase tracking-wide focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-navy"
-            />
-            <button type="submit" className={buttonClass("primary", "lg")}>Ouvrir la fiche</button>
-          </form>
+          <ReferenceForm />
         </section>
       </div>
     </Container>

@@ -114,6 +114,13 @@ export function setCartQuantity(variantId: string, quantity: number) {
   );
 }
 
+/** Puts a removed line back at its former position (undo). */
+export function restoreCartLine(line: CartLine, index: number) {
+  const lines = cartStore.read().filter((l) => l.variantId !== line.variantId);
+  lines.splice(Math.min(index, lines.length), 0, line);
+  cartStore.set(lines.slice(0, MAX_CART_LINES));
+}
+
 export function cartCount(lines: CartLine[]) {
   return lines.reduce((n, l) => n + l.quantity, 0);
 }

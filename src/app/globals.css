@@ -34,6 +34,10 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-padding-top: 8rem;
+    color-scheme: light;
+    /* No double-tap zoom delay on touch; a soft brand tint instead of the default grey flash. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgb(23 63 145 / 0.12);
   }
 
   body {

@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { attributesSchema, ATTRIBUTE_SETS } from "../src/lib/catalog/attributes";
+import { demoIds } from "../src/lib/ids";
 import { categories } from "./seed-data/categories";
 import { collections } from "./seed-data/collections";
 import { products, type SeedProduct } from "./seed-data/products";
@@ -96,7 +97,7 @@ async function main() {
   validate();
   await wipe();
 
-  const shop = await prisma.store.create({ data: store });
+  const shop = await prisma.store.create({ data: { id: demoIds.store("tassila"), ...store } });
 
   // Categories
   const catId = new Map<string, string>();
@@ -105,6 +106,7 @@ async function main() {
     const img = images.categories[top.slug];
     const created = await prisma.category.create({
       data: {
+        id: demoIds.category(top.slug),
         slug: top.slug,
         name: top.name,
         description: top.description,
@@ -120,6 +122,7 @@ async function main() {
       const subImg = images.categories[sub.slug];
       const child = await prisma.category.create({
         data: {
+          id: demoIds.category(sub.slug),
           slug: sub.slug,
           name: sub.name,
           attributeSet: sub.attributeSet,
@@ -143,6 +146,7 @@ async function main() {
     const categoryIds = [...new Set([p.category, ...(p.also ?? [])])].map((slug) => catId.get(slug)!);
     const created = await prisma.product.create({
       data: {
+        id: demoIds.product(p.sku),
         slug: p.slug,
         sku: p.sku,
         brand: p.brand,
@@ -164,14 +168,18 @@ async function main() {
           create: { storeId: shop.id, zone: demoZones[topOf.get(p.category)!], verified: false },
         },
         variants: {
-          create: variants.map((v, i) => ({
-            sku: variants.length === 1 ? `${p.sku}-STD` : `${p.sku}-${String(i + 1).padStart(2, "0")}`,
-            title: v.title,
-            options: v.options,
-            priceMinor: v.price ? DH(v.price) : null,
-            sortOrder: i,
-            inventory: { create: { storeId: shop.id, quantity: v.stock } },
-          })),
+          create: variants.map((v, i) => {
+            const suffix = variants.length === 1 ? "STD" : String(i + 1).padStart(2, "0");
+            return {
+              id: demoIds.variant(p.sku, suffix),
+              sku: `${p.sku}-${suffix}`,
+              title: v.title,
+              options: v.options,
+              priceMinor: v.price ? DH(v.price) : null,
+              sortOrder: i,
+              inventory: { create: { storeId: shop.id, quantity: v.stock } },
+            };
+          }),
         },
       },
     });
@@ -203,6 +211,7 @@ async function main() {
     const members = products.filter((p) => (c.kind === "ROOM" ? p.rooms : p.projects)?.includes(c.slug as never));
     await prisma.collection.create({
       data: {
+        id: demoIds.collection(c.slug),
         slug: c.slug,
         kind: c.kind,
         title: c.title,

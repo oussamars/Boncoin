@@ -84,6 +84,9 @@ export interface CategoryData {
   children: { slug: string; name: string; productCount: number }[];
 }
 
+/** The slice of a category that client navigation needs (keeps the RSC payload small on every page). */
+export type NavCategory = Pick<CategoryData, "slug" | "name" | "isPro" | "productCount" | "children">;
+
 export interface CollectionData {
   slug: string;
   kind: "ROOM" | "PROJECT";

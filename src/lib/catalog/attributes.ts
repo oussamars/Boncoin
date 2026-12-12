@@ -253,7 +253,8 @@ export function formatAttributeValue(key: AttributeKey, value: AttributeValue | 
   const def: AttributeDef = ATTRIBUTES[key];
   if (typeof value === "boolean") return value ? "Oui" : "Non";
   if (typeof value === "number") {
-    const n = numberFormatter.format(value).replace(/[\s\u00a0\u202f]/g, "\u00a0");
+    // fr-MA groups thousands with "." (decimals use ","): normalise to a no-break space, like money.ts.
+    const n = numberFormatter.format(value).replace(/[\s\u00a0\u202f.]/g, "\u00a0");
     return def.unit ? `${n} ${def.unit}` : n;
   }
   return value;

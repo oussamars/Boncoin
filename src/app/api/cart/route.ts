@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { prismaCatalog } from "@/lib/catalog/repository";
+import { idSchema } from "@/lib/ids";
 import { MAX_CART_LINES, MAX_QTY } from "@/lib/limits";
+import { limitRequest, tooManyRequests } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   lines: z
-    .array(z.object({ variantId: z.string().regex(/^[a-z0-9]{10,40}$/i), quantity: z.number().int().min(1).max(MAX_QTY) }))
+    .array(z.object({ variantId: idSchema, quantity: z.number().int().min(1).max(MAX_QTY) }))
     .max(MAX_CART_LINES),
 });
 
@@ -13,6 +15,8 @@ const bodySchema = z.object({
  * prices, availability and totals are computed here (never trusted from the client).
  */
 export async function POST(request: Request) {
+  const rate = limitRequest("cartQuote", request.headers);
+  if (!rate.allowed) return tooManyRequests(rate.retryAfterSeconds);
   let json: unknown;
   try {
     json = await request.json();

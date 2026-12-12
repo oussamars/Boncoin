@@ -49,13 +49,13 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
       <Container className="pt-5 lg:pt-8">
         <Breadcrumbs items={[...product.categoryPath.map((c) => ({ href: `/categories/${c.slug}`, label: c.name })), { href: `/products/${product.slug}`, label: product.title }]} />
 
-        <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
+        <div className="mt-5 grid gap-8 md:grid-cols-12 md:gap-8 lg:gap-12">
+          <div className="md:col-span-6 lg:col-span-7">
             <Gallery images={product.images} title={product.title} />
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-36">
+          <div className="md:col-span-6 lg:col-span-5">
+            <div className="md:sticky md:top-36">
               <div className="flex flex-wrap items-center gap-2">
                 {product.isNew && <Tag tone="new">Nouveau</Tag>}
                 {product.isDemo && <Tag tone="demo">Produit de démonstration</Tag>}
@@ -178,9 +178,9 @@ function ProductSkeleton() {
   return (
     <Container className="pt-5 lg:pt-8" >
       <div aria-hidden className="h-8 w-64 rounded bg-sand" />
-      <div aria-hidden className="mt-5 grid gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="aspect-[4/5] rounded-(--radius-frame) bg-sand lg:col-span-7" />
-        <div className="space-y-4 lg:col-span-5">
+      <div aria-hidden className="mt-5 grid gap-8 md:grid-cols-12 md:gap-8 lg:gap-12">
+        <div className="aspect-[4/5] rounded-(--radius-frame) bg-sand md:col-span-6 lg:col-span-7" />
+        <div className="space-y-4 md:col-span-6 lg:col-span-5">
           <div className="h-10 w-3/4 rounded bg-sand" />
           <div className="h-6 w-1/2 rounded bg-sand" />
           <div className="h-24 rounded bg-sand" />

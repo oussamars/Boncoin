@@ -3,30 +3,32 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ProductCardData } from "@/lib/catalog/types";
 import { pruneFavorites, useFavorites } from "@/lib/client/local-store";
-import { ProductCard } from "@/components/product/product-card";
+import { ProductGrid } from "@/components/product/product-grid";
 import { buttonClass } from "@/components/ui/button";
+import { RequestErrorNotice } from "@/components/ui/request-error";
+import { fetchJson, isAbort, requestErrorMessage } from "@/lib/client/fetch-json";
 
-type State = { status: "loading" } | { status: "error" } | { status: "ready"; products: ProductCardData[] };
+type State = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; products: ProductCardData[] };
 
 export function FavoritesView() {
   const ids = useFavorites();
   const [state, setState] = useState<State>({ status: "loading" });
   const key = ids.join(",");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!key) return;
     const controller = new AbortController();
-    fetch(`/api/products?ids=${encodeURIComponent(key)}`, { signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: { products: ProductCardData[] }) => {
+    fetchJson<{ products: ProductCardData[] }>(`/api/products?ids=${encodeURIComponent(key)}`, { signal: controller.signal })
+      .then((data) => {
         setState({ status: "ready", products: data.products });
         pruneFavorites(new Set(data.products.map((p) => p.id)));
       })
       .catch((err) => {
-        if ((err as Error).name !== "AbortError") setState({ status: "error" });
+        if (!isAbort(err)) setState({ status: "error", message: requestErrorMessage(err, "charger vos favoris") });
       });
     return () => controller.abort();
-  }, [key]);
+  }, [key, attempt]);
 
   if (!ids.length)
     return (
@@ -38,9 +40,13 @@ export function FavoritesView() {
     );
   if (state.status === "error")
     return (
-      <p role="alert" className="mt-8 rounded-(--radius-control) border border-danger px-4 py-3 text-danger">
-        Impossible de charger vos favoris. Vérifiez votre connexion, puis rechargez la page.
-      </p>
+      <RequestErrorNotice
+        message={state.message}
+        onRetry={() => {
+          setState({ status: "loading" });
+          setAttempt((n) => n + 1);
+        }}
+      />
     );
   if (state.status === "loading")
     return (
@@ -56,13 +62,9 @@ export function FavoritesView() {
   return (
     <>
       <p className="mt-2 text-muted" aria-live="polite">{visible.length} produit{visible.length > 1 ? "s" : ""} enregistré{visible.length > 1 ? "s" : ""} sur cet appareil.</p>
-      <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4 xl:gap-x-6">
-        {visible.map((p) => (
-          <li key={p.id} className="flex">
-            <ProductCard product={p} />
-          </li>
-        ))}
-      </ul>
+      <div className="mt-8">
+        <ProductGrid products={visible} label="Produits enregistrés" />
+      </div>
     </>
   );
 }

@@ -23,8 +23,14 @@ and to install only the three named skills. Playwright browsers for the test sui
 2. **Catalog repository layer** (`src/lib/catalog`): pages never import Prisma directly, so the catalog can later be backed by Shopify/ERP. (ADR-001)
 3. **Search = in-process TypeScript engine** over a cached catalog snapshot: normalisation, French/Darija synonyms, typo tolerance, budget/capacity parsing. Pure and unit tested; pg_trgm is the documented scale-up path. (ADR-002)
 4. **Product photos from Unsplash API**, rendered from Unsplash's CDN with a custom loader (compliant with the API's hotlinking rule) and credited; marked "Photo d'illustration". (ADR-003)
-5. **Stable QR codes** `BC-XXXXXX` map to product IDs (not slugs) and resolve server-side with temporary (307) redirects. (Phase 3)
+5. **Stable QR codes**: short random codes (e.g. `K7M2QX`, deliberately unlike SKUs) map to product IDs, not slugs, and resolve server-side with temporary (307) redirects. (T5)
 6. **Prisma 7 (stable) rather than Prisma 8**: Prisma 8 is still a release candidate.
+
+---
+
+7. **Hosting (decided 2026-12-12): Vercel + Neon Postgres** for the HTTPS preview (T11).
+8. **AI (decided 2026-12-12):** grounded rule-based "Mode démo" first, then a Gemini adapter once `GEMINI_API_KEY` is provided (T9).
+9. **Photos (decided 2026-12-12):** one more Unsplash pass; anything unsuitable keeps the honest placeholder (T10).
 
 ---
 
@@ -48,29 +54,35 @@ and to install only the three named skills. Playwright browsers for the test sui
 **Acceptance:** homepage, every category and every product render with no broken images or links (crawl test);
 mobile/desktop screenshots reviewed; lint, typecheck and tests pass; every product visibly marked as a demo.
 
-## Phase 2: Search, filters, comparison, favorites ☐
-- Search engine (normalise, synonyms FR/Darija/Arabic script, fuzzy, SKU, budget/capacity parsing, ranking) + unit test matrix from brief §6.
-- `/search` with URL-persisted filters, sort, mobile filter drawer, active-filter chips, counts, clear-all, no-results guidance.
-- Autocomplete (≥2 chars, debounced, keyboard listbox, categories + products + recent searches).
-- Category-specific facets (price, availability, brand, colour, material, capacity, energy, size).
-- Favorites + compare (localStorage, 2–4 items, same-category alignment, highlighted differences); room/project collections.
-- **Acceptance:** "frigo", "refrigirateur", "frigo moins de 5000 dh", "machine a laver 9 kg", "mraya", "jacuzzi", "air fryer 6l", "BC-0001" all return correct results; p95 < 300 ms locally (measured).
+---
 
-## Phase 3: QR codes and in-store mode ☐
-- `QRCode` admin (generate, PNG/SVG download, printable label, remap, deactivate); `/q/[code]` → scan event → 307 to `/products/slug?mode=store&qr=…`.
-- Store-mode UI (banner, emphasis changes, mode switch, persistence across browsing); unknown or inactive code → helpful fallback.
-- Scan analytics without IP or fingerprint (anonymous short-lived session id).
-- **Acceptance:** real phone scan of a printed code; slug change keeps the QR working; cart and favorites preserved across mode switch.
+## Audit (2026-12-12, after Phase 1)
+Verified: lint, typecheck, 19 unit tests, 23 e2e, production build, visual review. Found and scheduled in T0:
+spec numbers ≥ 1000 shown as "1.700 W"; `/favicon.ico` 404; random IDs on every reseed (favorites/cart/QR need stable IDs);
+editorial nav links hidden at 1024–1279 px; category/collection H1 not in the static shell; no rate limiting.
+Still open from Phase 1: soft 404 (T5), Unsplash download tracking and 11 missing photos (T10).
+Not started: compare, QR/store mode, admin, checkout, analytics, assistant, deployment, FR/AR dictionary + RTL prep.
 
-## Phase 4: AI shopping assistant ☐
-- Tool-based assistant (search, specs, compare, related, availability) with structured outputs, product cards linked by ID.
-- Gemini adapter via env key (server only); labelled rule-based "Mode démo" fallback; rate limiting; prompt-injection hardening.
-- **Acceptance:** FR/Darija questions, budget, missing specs, out of stock, injection, API failure, no-key fallback; zero invented items.
+## Remaining tranches
+Each tranche ends with lint, typecheck, unit + e2e tests, screenshots 360/390/768/1440 (Playwright), `/code-review`,
+an evidence-log entry, and a commit block for the user.
 
-## Phase 5: Cart, demo checkout, admin, analytics, polish ☐
-- Server-validated cart; guest demo checkout (pickup or delivery form); transactional demo order; confirmation page.
-- Admin auth (server-side sessions), product CRUD, price/stock, images, QR, analytics (real demo events only).
-- Responsive and accessibility audit, performance pass, e2e definition-of-done flow, deployed HTTPS preview, presentation script.
+| # | Tranche | Key acceptance | Status |
+|---|---|---|---|
+| T0 | Foundation fixes + test harness: number format, app icon, stable seed IDs, nav 1024–1279, static H1 if possible, rate limiting (`proxy.ts`), axe a11y checks, web-design-guidelines + react-best-practices reviews, e2e for sort/variants/gallery/sheet | no console errors, 0 serious axe violations, IDs stable across reseeds, nav complete 1024–1600 | ☑ 2026-12-12 |
+| T1 | Search engine core: index, FR/Darija/Arabic dictionary, fuzzy (Damerau-Levenshtein), SKU, budget/capacity parser, ranking | all brief §6 examples correct, no hallucinated matches, p95 < 300 ms measured | ☐ |
+| T2 | Results + facets on search and category pages: URL state, category-specific filters, mobile drawer, active chips (incl. parsed budget), clear-all, no-results guidance | "search frigo, filter price" works on mobile + desktop, state survives reload | ☐ |
+| T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable | ☐ |
+| T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☐ |
+| T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☐ |
+| T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☐ |
+| T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☐ |
+| T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☐ |
+| T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☐ |
+| T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☐ |
+| T11 | Vercel + Neon deploy, printed QR on a real phone, Lighthouse/a11y pass, FR/AR dictionary + RTL check, README, presentation script | brief definition of done on the HTTPS preview | ☐ |
+
+**User actions:** T6 demo admin password in `.env` · T9 Gemini key · T11 Vercel + Neon accounts and the phone scan.
 
 ---
 
@@ -95,3 +107,20 @@ _Commands actually run, results and known failures are appended here at the end 
   response is streamed before `notFound()` runs. A true 404 needs a slug check in `proxy.ts` (planned with Phase 3's `/q/[code]`).
 - Search is the Phase 1 version (prefix match + small synonym list); typos, budgets and filters arrive in Phase 2.
 - 11 products have no photo yet; Unsplash download-endpoint tracking is not wired yet.
+
+### 2026-12-12 · T0 Foundation fixes and test harness
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 32/32 (new: thousands format, demo IDs, rate limiter incl. spoofing + memory bound, request error messages) |
+| E2E | `npx playwright test` (run twice in a row) | 61 pass, 4 skipped by design (desktop-only or mobile-only checks). New: axe on 13 pages × 2 viewports, sort, variant price/stock, photo credit, mobile category sheet, editorial links at 1024–1440, 429 + Retry-After, busy-cart retry, scanner inline error keeps input, cart undo |
+| Accessibility | `@axe-core/playwright` (WCAG 2.1 A/AA) | 0 violations above "minor" (fixed: utility strip landmark, list heading order) |
+| Stable IDs | two consecutive `npm run db:seed`, md5 of all product/variant/category/collection IDs | identical |
+| Build | `npm run build` | pass, 164 pages; category HTML contains H1 + products (audit item 5 is dev-only) |
+| Screenshots | `scripts/shot.ts` on `next start`, 360/390/768/1440: home, product, category, cart, scanner | no console/network errors; 0 px overflow 360–768 |
+| Skill reviews | web-design-guidelines, react-best-practices | fixed: touch-action + tap highlight + color-scheme, dialog overscroll-contain, spellCheck off on code field, Unsplash preconnect (sent as early `Link` header), `translate="no"` on wordmark, undo for cart removal, tablet product layout (2 columns from md), smaller nav payload to the client |
+| Code review | `/code-review medium` | 4 findings: spoofable `x-forwarded-for` key (now `x-real-ip` / last hop + 10k key cap), limits too low for shared store Wi-Fi (now 600/min, 429 explained with retry), scanner input cleared on error (now controlled); demo-ID switch drops pre-existing local favorites/carts once — accepted, no real users yet |
+
+**Known / deferred:** `npm audit` reports 3 high findings in the Prisma CLI's `effect` dependency (dev-only; the suggested fix downgrades Prisma).
+Rug spec labels "Largeur/Hauteur" should read as width × length (content fix in T10). In-memory rate limiting is per instance.
+

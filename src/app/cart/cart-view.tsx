@@ -2,12 +2,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Minus, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { Minus, Plus, Trash2, TriangleAlert, X } from "lucide-react";
 import type { CartLineData } from "@/lib/catalog/types";
-import { MAX_QTY, setCartQuantity, useCart } from "@/lib/client/local-store";
+import { MAX_QTY, restoreCartLine, setCartQuantity, useCart, type CartLine } from "@/lib/client/local-store";
 import { cx } from "@/components/ui/cx";
 import { formatPrice } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
+import { RequestErrorNotice } from "@/components/ui/request-error";
+import { fetchJson, isAbort, requestErrorMessage } from "@/lib/client/fetch-json";
 
 interface Quote {
   lines: (CartLineData & { quantity: number; requestedQuantity: number; lineTotalMinor: number; issue: "out" | "reduced" | null })[];
@@ -15,29 +17,67 @@ interface Quote {
   subtotalMinor: number;
 }
 
+interface Removed {
+  line: CartLine;
+  index: number;
+  title: string;
+}
+
+/** Cart page body. Removing a line is undoable: the notice stays until undone or dismissed. */
 export function CartView() {
+  const [removed, setRemoved] = useState<Removed | null>(null);
+  return (
+    <>
+      <div aria-live="polite" className="empty:hidden mt-6">
+        {removed && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-(--radius-control) border border-line bg-white px-4 py-2 text-[0.9375rem]">
+            <p className="min-w-0 flex-1">« {removed.title} » retiré du panier.</p>
+            <button
+              type="button"
+              onClick={() => {
+                restoreCartLine(removed.line, removed.index);
+                setRemoved(null);
+              }}
+              className="min-h-11 cursor-pointer font-semibold text-navy underline underline-offset-4 hover:text-navy-deep"
+            >
+              Annuler
+            </button>
+            <button type="button" onClick={() => setRemoved(null)} className="flex size-11 cursor-pointer items-center justify-center text-muted hover:text-ink">
+              <X aria-hidden size={18} />
+              <span className="sr-only">Fermer le message</span>
+            </button>
+          </div>
+        )}
+      </div>
+      <CartContent onRemove={setRemoved} />
+    </>
+  );
+}
+
+function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
   const cart = useCart();
   // Each quote and error is tagged with the cart it was computed for, so an outdated one is never shown as current.
   const [result, setResult] = useState<{ key: string; quote: Quote } | null>(null);
-  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [error, setError] = useState<{ key: string; message: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify(cart);
 
   useEffect(() => {
     if (!cart.length) return;
     const controller = new AbortController();
-    fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines: cart }), signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((q: Quote) => {
+    fetchJson<Quote>("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines: cart }), signal: controller.signal })
+      .then((q) => {
+        setError(null);
         setResult({ key, quote: q });
         // Drop variants that no longer exist.
         q.removed.forEach((id) => setCartQuantity(id, 0));
       })
       .catch((err) => {
-        if ((err as Error).name !== "AbortError") setErrorKey(key);
+        if (!isAbort(err)) setError({ key, message: requestErrorMessage(err, "calculer votre panier") });
       });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, attempt]);
 
   if (!cart.length)
     return (
@@ -47,11 +87,15 @@ export function CartView() {
         <Link href="/" className={buttonClass("primary", "md", "mt-6")}>Parcourir le catalogue</Link>
       </div>
     );
-  if (errorKey === key)
+  if (error?.key === key)
     return (
-      <p role="alert" className="mt-8 rounded-(--radius-control) border border-danger px-4 py-3 text-danger">
-        Impossible de calculer votre panier. Vérifiez votre connexion, puis rechargez la page.
-      </p>
+      <RequestErrorNotice
+        message={error.message}
+        onRetry={() => {
+          setError(null);
+          setAttempt((n) => n + 1);
+        }}
+      />
     );
   if (!result)
     return (
@@ -99,7 +143,13 @@ export function CartView() {
                     <Plus aria-hidden size={16} /><span className="sr-only">Augmenter</span>
                   </button>
                 </div>
-                <button type="button" onClick={() => setCartQuantity(l.variantId, 0)} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const index = cart.findIndex((c) => c.variantId === l.variantId);
+                    onRemove({ line: { variantId: l.variantId, quantity: requested }, index, title: l.product.title });
+                    setCartQuantity(l.variantId, 0);
+                  }} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
                   <Trash2 aria-hidden size={16} /> Retirer
                 </button>
                 <p className={cx("type-price ml-auto text-lg transition-opacity", stale && "opacity-50")}>{formatPrice(l.lineTotalMinor)}</p>

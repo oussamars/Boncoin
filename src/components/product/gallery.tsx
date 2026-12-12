@@ -10,7 +10,7 @@ export function Gallery({ images, title }: { images: CatalogImage[]; title: stri
   const current = images[index] ?? null;
   return (
     <div>
-      <Frame image={current} label={title} ratio="4/5" priority sizes="(min-width: 1024px) 55vw, 100vw" />
+      <Frame image={current} label={title} ratio="4/5" priority sizes="(min-width: 1024px) 55vw, (min-width: 768px) 48vw, 100vw" />
       {images.length > 1 && (
         <ul className="mt-3 flex gap-2" aria-label="Autres photos">
           {images.map((img, i) => (

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { Heart, House, LayoutGrid, ScanLine, ShoppingBag } from "lucide-react";
-import type { CategoryData } from "@/lib/catalog/types";
+import type { NavCategory } from "@/lib/catalog/types";
 import { cartCount, useCart, useFavorites } from "@/lib/client/local-store";
 import { cx } from "@/components/ui/cx";
 import { CategorySheet } from "./category-sheet";
@@ -20,7 +20,7 @@ function Badge({ value }: { value: number }) {
 }
 
 /** Mobile bottom navigation (< lg): Accueil / Catégories / Scanner / Favoris / Panier. */
-export function BottomNav({ categories }: { categories: CategoryData[] }) {
+export function BottomNav({ categories }: { categories: NavCategory[] }) {
   const pathname = usePathname();
   const favorites = useFavorites();
   const cart = useCart();

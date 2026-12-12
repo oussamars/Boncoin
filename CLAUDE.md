@@ -63,6 +63,12 @@ npm run test:e2e              # Playwright (starts dev server)
 - `page.evaluate` with a function fails under tsx (`__name is not defined`): pass a string or use a `.mjs` script.
 - Sticky cells inside an `overflow-x-auto` wrapper leak page overflow unless the wrapper is `relative`.
 - Photos: never pick one showing a real brand name or logo; a placeholder is better than a misleading photo.
+- Demo IDs are deterministic (`src/lib/ids.ts`: `p_bc0034`, `v_bc0034_std`, `c_<slug>`…) and survive reseeds; validate IDs with `idSchema`.
+  After `npm run db:seed`, restart a running `next start` so `'use cache'` entries are not served stale.
+- Every public route handler and server action calls `limitRequest()` (`src/lib/rate-limit.ts`, in-memory, single instance).
+  E2E tests that exhaust a bucket must send their own `x-forwarded-for`.
+- `tests/e2e/a11y.spec.ts` fails on any axe violation above "minor": add new pages to its list.
+- Next's route announcer is `role="alert"`: target a field's own message by id in tests.
 
 ## Workflow (applies to every session)
 - **Incremental.** Split work into tranches and small tasks; finish, test and verify each task before starting the next.

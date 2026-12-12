@@ -22,7 +22,7 @@ export function SortSelect({ value }: { value: SortKey }) {
           const qs = next.toString();
           startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
         }}
-        className="h-11 cursor-pointer rounded-(--radius-control) border border-line bg-white pr-8 pl-3 text-[0.9375rem] font-medium hover:border-ink"
+        className="h-11 cursor-pointer rounded-(--radius-control) border border-line bg-white text-ink pr-8 pl-3 text-[0.9375rem] font-medium hover:border-ink"
       >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>

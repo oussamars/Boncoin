@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preconnect } from "react-dom";
 import { Bricolage_Grotesque } from "next/font/google";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -35,6 +36,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Product and editorial photos come from the Unsplash CDN: open the connection early.
+  preconnect("https://images.unsplash.com");
   const [categories, store] = await Promise.all([getCategories(), getStore()]);
   return (
     <html lang="fr-MA" className={bricolage.variable}>
@@ -48,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteHeader categories={categories} />
         <main id="contenu">{children}</main>
         <SiteFooter categories={categories} store={store} />
-        <BottomNav categories={categories} />
+        <BottomNav categories={categories.map(({ slug, name, isPro, productCount, children }) => ({ slug, name, isPro, productCount, children }))} />
       </body>
     </html>
   );

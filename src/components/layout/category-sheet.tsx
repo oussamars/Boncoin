@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
 import type { Ref } from "react";
-import type { CategoryData } from "@/lib/catalog/types";
+import type { NavCategory } from "@/lib/catalog/types";
 
 /** Native <dialog>: focus trap, Escape and backdrop come for free. Categories as an accordion. */
-export function CategorySheet({ categories, ref }: { categories: CategoryData[]; ref: Ref<HTMLDialogElement> }) {
+export function CategorySheet({ categories, ref }: { categories: NavCategory[]; ref: Ref<HTMLDialogElement> }) {
   const close = (e: React.MouseEvent) => (e.currentTarget.closest("dialog") as HTMLDialogElement | null)?.close();
   return (
     <dialog
@@ -14,7 +14,7 @@ export function CategorySheet({ categories, ref }: { categories: CategoryData[];
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
-      className="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-[10px] bg-paper p-0 text-ink shadow-pop backdrop:bg-ink/40 open:animate-[sheet-in_200ms_var(--ease-out-soft)]"
+      className="m-0 mt-auto max-h-[85dvh] w-full overscroll-contain max-w-none rounded-t-[10px] bg-paper p-0 text-ink shadow-pop backdrop:bg-ink/40 open:animate-[sheet-in_200ms_var(--ease-out-soft)]"
     >
       <div className="sticky top-0 flex items-center justify-between border-b border-line bg-paper px-4 py-3">
         <h2 id="category-sheet-title" className="type-h3">
