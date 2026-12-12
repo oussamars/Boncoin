@@ -72,3 +72,16 @@ export async function getImageCredits() {
   cacheLife("hours");
   return repo.listImageCredits();
 }
+
+/**
+ * Search documents for the in-process engine (src/lib/search). Invalidated with the catalog.
+ * `version` is fixed when the cache entry is filled, so callers can memoise work derived from the documents
+ * (each call returns a fresh deserialised array, which cannot be used as a memo key).
+ */
+export async function getSearchDocuments() {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+  const docs = await repo.listSearchDocuments();
+  return { version: `${Date.now()}-${docs.length}`, docs };
+}

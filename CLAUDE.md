@@ -59,6 +59,7 @@ npm run test:e2e              # Playwright (starts dev server)
 
 ## Gotchas (verified)
 - New route folders are sometimes missed by the Turbopack watcher: restart `npm run dev` if a fresh route 404s.
+- A dev server running for hours bloats (GBs of RSS) and makes many e2e tests time out at once: restart it before debugging broad failures.
 - Unknown slugs render `not-found.tsx` with HTTP 200 + noindex (streamed). A true 404 needs a `proxy.ts` check.
 - `page.evaluate` with a function fails under tsx (`__name is not defined`): pass a string or use a `.mjs` script.
 - Sticky cells inside an `overflow-x-auto` wrapper leak page overflow unless the wrapper is `relative`.

@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { specRows, summarize, type Attributes } from "./attributes";
+import type { SearchDocument } from "@/lib/search/types";
 import type {
   CatalogImage,
   CategoryData,
@@ -32,6 +33,8 @@ export interface CatalogRepository {
   getCartLines(variantIds: string[]): Promise<CartLineData[]>;
   findBySku(sku: string): Promise<{ slug: string } | null>;
   listImageCredits(): Promise<{ title: string; slug: string; credit: ImageCredit | null }[]>;
+  /** Everything the search engine indexes, for active products. */
+  listSearchDocuments(): Promise<SearchDocument[]>;
 }
 
 export const LOW_STOCK_THRESHOLD = 3;
@@ -321,6 +324,28 @@ export const prismaCatalog: CatalogRepository = {
       orderBy: { product: { sku: "asc" } },
     });
     return rows.map((r) => ({ title: r.product.title, slug: r.product.slug, credit: credit(r.provenance) }));
+  },
+
+  async listSearchDocuments() {
+    const rows = await prisma.product.findMany({
+      where: { status: "ACTIVE" },
+      include: {
+        ...cardInclude,
+        categories: { select: { category: { select: { slug: true, name: true, parent: { select: { slug: true, name: true } } } } } },
+      },
+    });
+    return rows.map((p) => {
+      const linked = p.categories.flatMap(({ category: c }) => [{ slug: c.slug, name: c.name }, ...(c.parent ? [c.parent] : [])]);
+      return {
+        card: toCard(p),
+        attributes: p.attributes as Attributes,
+        attributeSet: p.primaryCategory.attributeSet,
+        tags: p.tags,
+        categories: [...new Map(linked.map((c) => [c.slug, c])).values()],
+        skus: [p.sku, ...p.variants.map((v) => v.sku)],
+        variantOptions: p.variants.flatMap((v) => Object.values((v.options ?? {}) as Record<string, string>)),
+      };
+    });
   },
 
   async listProductSlugs() {

@@ -9,6 +9,7 @@ const pages = [
   "/products/tapis-geometrique-ras",
   "/search?q=frigo",
   "/search?q=zzzqqq",
+  "/search?q=frigo%20moins%20de%201000%20dh",
   "/favorites",
   "/cart",
   "/store",

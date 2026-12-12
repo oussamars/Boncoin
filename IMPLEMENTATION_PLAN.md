@@ -70,7 +70,7 @@ an evidence-log entry, and a commit block for the user.
 | # | Tranche | Key acceptance | Status |
 |---|---|---|---|
 | T0 | Foundation fixes + test harness: number format, app icon, stable seed IDs, nav 1024–1279, static H1 if possible, rate limiting (`proxy.ts`), axe a11y checks, web-design-guidelines + react-best-practices reviews, e2e for sort/variants/gallery/sheet | no console errors, 0 serious axe violations, IDs stable across reseeds, nav complete 1024–1600 | ☑ 2026-12-12 |
-| T1 | Search engine core: index, FR/Darija/Arabic dictionary, fuzzy (Damerau-Levenshtein), SKU, budget/capacity parser, ranking | all brief §6 examples correct, no hallucinated matches, p95 < 300 ms measured | ☐ |
+| T1 | Search engine core: index, FR/Darija/Arabic dictionary, fuzzy (Damerau-Levenshtein), SKU, budget/capacity parser, ranking | all brief §6 examples correct, no hallucinated matches, p95 < 300 ms measured | ☑ 2026-12-12 |
 | T2 | Results + facets on search and category pages: URL state, category-specific filters, mobile drawer, active chips (incl. parsed budget), clear-all, no-results guidance | "search frigo, filter price" works on mobile + desktop, state survives reload | ☐ |
 | T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable | ☐ |
 | T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☐ |
@@ -123,4 +123,20 @@ _Commands actually run, results and known failures are appended here at the end 
 
 **Known / deferred:** `npm audit` reports 3 high findings in the Prisma CLI's `effect` dependency (dev-only; the suggested fix downgrades Prisma).
 Rug spec labels "Largeur/Hauteur" should read as width × length (content fix in T10). In-memory rate limiting is per instance.
+
+### 2026-12-12 · T1 Search engine core
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 65/65. Search matrix (`tests/unit/search/`) runs on the seed data itself: every brief §6 example, Darija/Arabic (thlaja, ثلاجة, mraya, مراية, machina), typos (refrigirateur, mirroir, jacuzi), budgets (moins de, max, entre X et Y, 5 000, 2k, أقل من … درهم), capacities (kg, L incl. 8,5 L, couverts, places, cm incl. variant sizes), SKU incl. variant SKU, "pas cher" ordering, negatives (xyz, voiture, iphone, climatiseur → nothing; perceuse ≠ ponceuse; drill ≠ grill), approximate-match rule |
+| E2E | `npx playwright test` (3 consecutive green runs on a fresh dev server) | 78 pass, 4 skipped by design. New `search.spec.ts`: typo, Arabic, SKU, budget chip, capacity chip, too-tight budget → "Voir les 4 produits"; axe on the empty-within-budget page |
+| Performance | engine p95 (unit, 180 queries) < 30 ms; `next start` full `/search` page, 60 requests over 6 queries | p50 18 ms, p95 32 ms (target 300 ms); first cold request 307 ms |
+| Screenshots | Playwright MCP 390 + 1440 | criteria chip, "Rechercher sans ces critères", empty-within-budget panel; no console errors |
+| Code review | `/code-review medium` | 6 findings, all fixed with regression tests: unit ranges read as prices ("de 7 à 9 kg"), attached units/currency ("5000dh", "300l"), prices with centimes, filter-only empty state suggesting the whole catalog, result count capped at 60, index rebuilt on every request (now memoised on a version fixed with the cache entry; verified 1 build for 5 requests on `next start`) |
+
+**Design:** in-process engine (`src/lib/search/`: `parse` → `dictionary` expansion → per-word matching exact/plural, prefix, typo → filters → ranking by field weight, category boost, stock).
+Typos are only tolerated for words unknown to the catalog and dictionary, so real words never drift onto neighbours.
+Household size ("pour 5 personnes") is shown as understood but not used as a filter (no invented capacity-per-person rule).
+`basic.ts` and `synonyms.ts` were replaced. Search documents come from `getSearchDocuments()` (cached, tag `catalog`).
+Test infrastructure note: a dev server left running for hours (2.4 GB RSS) made e2e requests take 10–13 s and failed unrelated tests; after a restart every run was green. If e2e fails broadly, restart `npm run dev` before debugging.
 

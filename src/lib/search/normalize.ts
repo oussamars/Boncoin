@@ -18,3 +18,14 @@ export function normalize(input: string): string {
 export function tokenize(input: string): string[] {
   return normalize(input).split(" ").filter(Boolean);
 }
+
+/** Words that carry no product meaning in a query ("frigo pour la cuisine" → frigo cuisine). */
+export const STOPWORDS = new Set([
+  "de", "du", "des", "d", "le", "la", "les", "l", "un", "une", "pour", "a", "au", "aux", "en", "et", "avec",
+  "mon", "ma", "mes", "je", "cherche", "veux", "voudrais", "the", "for",
+]);
+
+/** Normalised tokens without stopwords: the unit used for matching and for dictionary keys. */
+export function contentTokens(input: string): string[] {
+  return tokenize(input).filter((t) => !STOPWORDS.has(t));
+}
