@@ -71,7 +71,7 @@ an evidence-log entry, and a commit block for the user.
 |---|---|---|---|
 | T0 | Foundation fixes + test harness: number format, app icon, stable seed IDs, nav 1024–1279, static H1 if possible, rate limiting (`proxy.ts`), axe a11y checks, web-design-guidelines + react-best-practices reviews, e2e for sort/variants/gallery/sheet | no console errors, 0 serious axe violations, IDs stable across reseeds, nav complete 1024–1600 | ☑ 2026-12-12 |
 | T1 | Search engine core: index, FR/Darija/Arabic dictionary, fuzzy (Damerau-Levenshtein), SKU, budget/capacity parser, ranking | all brief §6 examples correct, no hallucinated matches, p95 < 300 ms measured | ☑ 2026-12-12 |
-| T2 | Results + facets on search and category pages: URL state, category-specific filters, mobile drawer, active chips (incl. parsed budget), clear-all, no-results guidance | "search frigo, filter price" works on mobile + desktop, state survives reload | ☐ |
+| T2 | Results + facets on search and category pages: URL state, category-specific filters, mobile drawer, active chips (incl. parsed budget), clear-all, no-results guidance | "search frigo, filter price" works on mobile + desktop, state survives reload | ☑ 2026-12-12 |
 | T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable | ☐ |
 | T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☐ |
 | T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☐ |
@@ -139,4 +139,24 @@ Typos are only tolerated for words unknown to the catalog and dictionary, so rea
 Household size ("pour 5 personnes") is shown as understood but not used as a filter (no invented capacity-per-person rule).
 `basic.ts` and `synonyms.ts` were replaced. Search documents come from `getSearchDocuments()` (cached, tag `catalog`).
 Test infrastructure note: a dev server left running for hours (2.4 GB RSS) made e2e requests take 10–13 s and failed unrelated tests; after a restart every run was green. If e2e fails broadly, restart `npm run dev` before debugging.
+
+### 2026-12-12 · T2 Filters on search and category pages
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 78/78 (new `facets.test.ts`: every filterable attribute has a unique French URL parameter, URL sanitising, facets offered only when they can narrow the list, disjunctive counts, combined filters, no unknown values offered, chip labels, remove-one / clear-all links keep `q` and `tri`) |
+| E2E | `npm run test:e2e:prod` (twice) | 89 pass, 5 skipped by design. New `filters.spec.ts` on desktop + mobile: tick capacities → URL → reload keeps state → remove a chip → clear all; price validation + apply; search + availability + sort; empty-with-filters → clear; quick successive ticks keep every choice. axe on a filtered category page |
+| Stress | `E2E_PROD=1 npx playwright test filters --repeat-each=4` (and `=3` after review fixes) | 36/36, 27/27 |
+| Code review | `/code-review medium` | 6 findings, all fixed: cross-listed products of another kind hid a category's filters (now the dominant kind ≥ 75 % decides), Rayon ignored secondary categories (now every listed category; options are subcategories), quick ticks could still drop a choice when an intermediate navigation landed, colliding checkbox ids, feature filters accepted any value (now only `1`), drawer left the page inert when rotating past `lg` (only the trigger is hidden now) |
+| Screenshots | `scripts/shot.ts` on `next start` 360/390/768/1440 + Playwright MCP (drawer at 390) | sidebar on desktop, drawer below lg, filter + sort on one row at 360, chips wrap; overflow 0 |
+
+**Design:** facets are pure functions (`src/lib/catalog/facets.ts`) over the search documents, shared by category pages and search.
+Attribute filters appear only when the products are one kind (one attribute set); search adds a "Rayon" filter. Yes/no features are grouped under "Caractéristiques".
+Checkboxes tick immediately (`useOptimistic`); the URL is the state (back/forward, sharing). Options with no remaining match stay visible but disabled with their 0 count.
+Collections, Nouveautés and Promotions keep the plain listing (no facets) for now.
+
+**Test infrastructure:** a dev server under 6 parallel workers compiles on demand and grows past 2 GB; some filter tests timed out there while passing serially and in production.
+Added `npm run test:e2e:prod` (build + `next start` on :3100) as the reference run for milestones.
+
+**Known:** the sort select uses 14 px text on phones (15 px before), and iOS Safari zooms into form fields under 16 px. To review in the T11 polish pass.
 

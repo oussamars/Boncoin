@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { ProductQuery, SortKey } from "@/lib/catalog/types";
 import { SORT_OPTIONS } from "@/lib/catalog/types";
-import { getProducts } from "@/lib/catalog/queries";
+import { getProducts, getSearchDocuments } from "@/lib/catalog/queries";
+import { FilteredResults } from "./filtered-results";
 import { Container } from "@/components/ui/container";
 import { ProductGrid } from "@/components/product/product-grid";
 import { Breadcrumbs, type Crumb } from "./breadcrumbs";
@@ -17,10 +18,12 @@ interface ListingProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
   note?: React.ReactNode;
   emptyMessage?: string;
+  /** Category pages: show filters (facets) for the category's products. */
+  filterable?: { categorySlug: string; basePath: string };
 }
 
 /** Shared listing layout: static header (prerendered) + product grid streamed under Suspense (reads ?tri=). */
-export function Listing({ title, description, crumbs, chips, query, searchParams, note, emptyMessage }: ListingProps) {
+export function Listing({ title, description, crumbs, chips, query, searchParams, note, emptyMessage, filterable }: ListingProps) {
   return (
     <Container className="pt-5 lg:pt-8">
       <Breadcrumbs items={crumbs} />
@@ -52,15 +55,25 @@ export function Listing({ title, description, crumbs, chips, query, searchParams
         </nav>
       )}
       <Suspense fallback={<GridSkeleton />}>
-        <ListingResults query={query} searchParams={searchParams} emptyMessage={emptyMessage} />
+        {filterable ? (
+          <FilterableResults filterable={filterable} searchParams={searchParams} />
+        ) : (
+          <ListingResults query={query} searchParams={searchParams} emptyMessage={emptyMessage} />
+        )}
       </Suspense>
     </Container>
   );
 }
 
-function parseSort(raw: string | string[] | undefined): SortKey {
+export function parseSort(raw: string | string[] | undefined): SortKey {
   const value = Array.isArray(raw) ? raw[0] : raw;
   return SORT_OPTIONS.some((o) => o.value === value) ? (value as SortKey) : "pertinence";
+}
+
+async function FilterableResults({ filterable, searchParams }: Required<Pick<ListingProps, "filterable" | "searchParams">>) {
+  const [params, { docs }] = await Promise.all([searchParams, getSearchDocuments()]);
+  const pool = docs.filter((d) => d.categories.some((c) => c.slug === filterable.categorySlug));
+  return <FilteredResults pool={pool} params={params} sort={parseSort(params.tri)} basePath={filterable.basePath} />;
 }
 
 async function ListingResults({ query, searchParams, emptyMessage }: Pick<ListingProps, "query" | "searchParams" | "emptyMessage">) {

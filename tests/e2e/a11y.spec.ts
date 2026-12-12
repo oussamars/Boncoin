@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   "/",
   "/categories/electromenager",
+  "/categories/refrigerateurs?capacite=450&dispo=1",
   "/collections/salon",
   "/products/refrigerateur-2-portes-450l-no-frost",
   "/products/tapis-geometrique-ras",

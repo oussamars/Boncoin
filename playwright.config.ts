@@ -1,6 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = Number(process.env.E2E_PORT ?? 3000);
+/**
+ * `npm run test:e2e` runs against the dev server (fast feedback). `npm run test:e2e:prod` builds and runs against
+ * `next start` on port 3100: the reference run for milestones (dev compiles on demand and slows down under load).
+ */
+const prod = process.env.E2E_PROD === "1";
+const port = Number(process.env.E2E_PORT ?? (prod ? 3100 : 3000));
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -12,5 +17,10 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: { command: `npm run dev -- -p ${port}`, url: `http://localhost:${port}`, reuseExistingServer: true, timeout: 120_000 },
+  webServer: {
+    command: prod ? `npm run build && npx next start -p ${port}` : `npm run dev -- -p ${port}`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: !prod,
+    timeout: prod ? 300_000 : 120_000,
+  },
 });

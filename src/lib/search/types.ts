@@ -49,6 +49,8 @@ export interface ParsedQuery {
 
 export interface SearchHit {
   product: ProductCardData;
+  /** The indexed document (attributes, categories), for filters. */
+  doc: SearchDocument;
   score: number;
   /** How the best match was obtained, for debugging and tests. */
   match: "sku" | "exact" | "synonym" | "fuzzy" | "filter";

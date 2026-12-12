@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SearchField } from "@/components/layout/search-field";
 import { Breadcrumbs } from "@/components/listing/breadcrumbs";
-import { GridSkeleton } from "@/components/listing/listing";
-import { ProductGrid } from "@/components/product/product-grid";
+import { FilteredResults } from "@/components/listing/filtered-results";
+import { GridSkeleton, parseSort } from "@/components/listing/listing";
 import { buttonClass } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getCategories } from "@/lib/catalog/queries";
@@ -25,15 +25,15 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 }
 
 async function Results({ searchParams }: { searchParams: PageProps<"/search">["searchParams"] }) {
-  const raw = (await searchParams).q;
+  const params = await searchParams;
+  const raw = params.q;
   const q = (Array.isArray(raw) ? raw[0] : raw ?? "").slice(0, 100).trim();
   const [outcome, categories] = await Promise.all([q ? searchCatalog(q) : null, getCategories()]);
-  const results = outcome?.hits.map((h) => h.product) ?? [];
-  const total = outcome?.total ?? 0;
+  const hits = outcome?.hits ?? [];
   const parsed = outcome?.parsed;
   const criteria = parsed ? [priceLabel(parsed), ...parsed.attributes.map((a) => a.label)].filter((c): c is string => !!c) : [];
   const plainQuery = parsed?.tokens.join(" ") ?? "";
-  const filteredOut = outcome && plainQuery !== "" && criteria.length > 0 && results.length === 0 && outcome.countWithoutFilters > 0;
+  const filteredOut = outcome && plainQuery !== "" && criteria.length > 0 && hits.length === 0 && outcome.countWithoutFilters > 0;
   return (
     <>
       <h1 className="type-h1 mt-4">{q ? <>Résultats pour « {q} »</> : "Rechercher"}</h1>
@@ -60,16 +60,11 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
           « {parsed.ignored.join(", ")} » n&apos;a pas servi de filtre : comparez les capacités indiquées sur chaque fiche.
         </p>
       )}
-      {q && (
-        <p className="mt-4 text-[0.9375rem] font-medium" aria-live="polite">
-          {total} produit{total > 1 ? "s" : ""}
-          {outcome?.approximate && <span className="font-normal text-muted"> · aucun produit ne contient tous vos mots, voici les plus proches</span>}
-        </p>
+      {outcome?.approximate && hits.length > 0 && (
+        <p className="mt-4 text-[0.9375rem] text-muted">Aucun produit ne contient tous vos mots : voici les plus proches.</p>
       )}
-      {results.length > 0 ? (
-        <div className="mt-6">
-          <ProductGrid products={results} priorityCount={4} />
-        </div>
+      {hits.length > 0 ? (
+        <FilteredResults pool={hits.map((h) => h.doc)} params={params} sort={parseSort(params.tri)} basePath="/search" search />
       ) : filteredOut ? (
         <div className="mt-6 rounded-(--radius-frame) bg-sand p-6">
           <p className="type-h3">Aucun produit ne correspond à ces critères</p>

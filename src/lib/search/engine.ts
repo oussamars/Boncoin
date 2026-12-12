@@ -216,7 +216,7 @@ export function search(index: SearchIndex, rawQuery: string, limit = Infinity): 
   if (parsed.sku) {
     const exact = index.docs.filter((d) => d.skus.some((s) => s === parsed.sku || s.startsWith(`${parsed.sku}-`)));
     if (exact.length) {
-      return { parsed, approximate: false, total: exact.length, countWithoutFilters: exact.length, hits: exact.map((d) => ({ product: d.doc.card, score: 1000, match: "sku" })) };
+      return { parsed, approximate: false, total: exact.length, countWithoutFilters: exact.length, hits: exact.map((d) => ({ product: d.doc.card, doc: d.doc, score: 1000, match: "sku" })) };
     }
   }
 
@@ -233,7 +233,7 @@ export function search(index: SearchIndex, rawQuery: string, limit = Infinity): 
       hits: within
         .toSorted((a, b) => a.doc.card.priceMinor - b.doc.card.priceMinor)
         .slice(0, limit)
-        .map((d) => ({ product: d.doc.card, score: 0, match: "filter" })),
+        .map((d) => ({ product: d.doc.card, doc: d.doc, score: 0, match: "filter" })),
     };
   }
 
@@ -255,6 +255,6 @@ export function search(index: SearchIndex, rawQuery: string, limit = Infinity): 
   const kept = pool.filter((s) => passesFilters(s.d.doc, parsed)).toSorted(parsed.cheapestFirst ? byPrice : order);
   const hits = kept
     .slice(0, limit)
-    .map((s) => ({ product: s.d.doc.card, score: Math.round(s.score * 10) / 10, match: s.match }));
+    .map((s) => ({ product: s.d.doc.card, doc: s.d.doc, score: Math.round(s.score * 10) / 10, match: s.match }));
   return { parsed, hits, total: kept.length, countWithoutFilters, approximate };
 }

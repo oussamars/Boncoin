@@ -46,7 +46,8 @@ npm run db:migrate            # prisma migrate dev
 npm run db:seed               # reset demo catalog
 npm run dev                   # http://localhost:3000
 npm run lint && npm run typecheck && npm test
-npm run test:e2e              # Playwright (starts dev server)
+npm run test:e2e              # Playwright against the dev server (quick feedback)
+npm run test:e2e:prod         # build + next start on :3100: the reference run for milestones
 ```
 
 ## Conventions

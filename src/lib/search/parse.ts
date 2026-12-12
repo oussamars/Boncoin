@@ -41,7 +41,6 @@ const UNITS: Unit[] = [
   { pattern: String.raw`w|watts?`, keys: ["powerW"], unit: "W", tolerance: 0.1, name: "Puissance" },
   { pattern: String.raw`cm`, keys: ["widthCm", "diameterCm", "heightCm", "depthCm"], unit: "cm", tolerance: 0.05, name: "Dimension" },
 ];
-const ANY_UNIT = UNITS.map((u) => u.pattern).join("|");
 
 /** A number, possibly decimal ("8p5", see prepare) or in thousands ("2k"). */
 const NUM = String.raw`(\d+(?:p\d{1,2})?k?)`;

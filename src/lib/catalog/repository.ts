@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { specRows, summarize, type Attributes } from "./attributes";
+import { sortCards } from "./sort";
 import type { SearchDocument } from "@/lib/search/types";
 import type {
   CatalogImage,
@@ -90,22 +91,6 @@ function toCard(p: CardRow): ProductCardData {
   };
 }
 
-function sortCards(cards: ProductCardData[], sort: ProductQuery["sort"] = "pertinence"): ProductCardData[] {
-  const stockRank = (c: ProductCardData) => (c.stock.status === "out" ? 1 : 0);
-  return cards.toSorted((a, b) => {
-    switch (sort) {
-      case "prix-croissant":
-        return a.priceMinor - b.priceMinor;
-      case "prix-decroissant":
-        return b.priceMinor - a.priceMinor;
-      case "nouveautes":
-        return Number(b.isNew) - Number(a.isNew) || stockRank(a) - stockRank(b);
-      default:
-        // Available items first, then products with photos, then curated SKU order.
-        return stockRank(a) - stockRank(b) || Number(!!b.image) - Number(!!a.image) || a.sku.localeCompare(b.sku);
-    }
-  });
-}
 
 async function countByCategory(): Promise<Map<string, number>> {
   const rows = await prisma.productCategory.groupBy({

@@ -52,6 +52,7 @@ async function CategoryContent({ params, searchParams }: PageProps<"/categories/
       ]}
       chips={chips}
       query={{ categorySlug: category.slug }}
+      filterable={{ categorySlug: category.slug, basePath: `/categories/${category.slug}` }}
       searchParams={searchParams}
       note={
         category.isPro && !category.parent ? (
