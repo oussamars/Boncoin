@@ -267,7 +267,7 @@ export const prismaCatalog: CatalogRepository = {
   },
 
   async getStore() {
-    const s = await prisma.store.findFirst();
+    const s = await prisma.store.findFirst({ orderBy: { id: "asc" } }); // same store as the admin stock form
     return s ? { slug: s.slug, name: s.name, address: s.address, city: s.city, phones: s.phones, verified: s.verified } : null;
   },
 

@@ -15,6 +15,7 @@ const pages = [
   "/favorites",
   "/compare?ids=p_bc0033,p_bc0034",
   "/compare",
+  "/checkout",
   "/cart",
   "/store",
   "/scanner",

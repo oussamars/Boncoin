@@ -1,21 +1,14 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Minus, Plus, Trash2, TriangleAlert, X } from "lucide-react";
-import type { CartLineData } from "@/lib/catalog/types";
-import { MAX_QTY, restoreCartLine, setCartQuantity, useCart, type CartLine } from "@/lib/client/local-store";
+import { MAX_QTY, restoreCartLine, setCartQuantity, type CartLine } from "@/lib/client/local-store";
+import { useCartQuote } from "@/lib/client/use-cart-quote";
 import { cx } from "@/components/ui/cx";
 import { formatPrice } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
 import { RequestErrorNotice } from "@/components/ui/request-error";
-import { fetchJson, isAbort, requestErrorMessage } from "@/lib/client/fetch-json";
-
-interface Quote {
-  lines: (CartLineData & { quantity: number; requestedQuantity: number; lineTotalMinor: number; issue: "out" | "reduced" | null })[];
-  removed: string[];
-  subtotalMinor: number;
-}
 
 interface Removed {
   line: CartLine;
@@ -55,29 +48,7 @@ export function CartView() {
 }
 
 function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
-  const cart = useCart();
-  // Each quote and error is tagged with the cart it was computed for, so an outdated one is never shown as current.
-  const [result, setResult] = useState<{ key: string; quote: Quote } | null>(null);
-  const [error, setError] = useState<{ key: string; message: string } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const key = JSON.stringify(cart);
-
-  useEffect(() => {
-    if (!cart.length) return;
-    const controller = new AbortController();
-    fetchJson<Quote>("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines: cart }), signal: controller.signal })
-      .then((q) => {
-        setError(null);
-        setResult({ key, quote: q });
-        // Drop variants that no longer exist.
-        q.removed.forEach((id) => setCartQuantity(id, 0));
-      })
-      .catch((err) => {
-        if (!isAbort(err)) setError({ key, message: requestErrorMessage(err, "calculer votre panier") });
-      });
-    return () => controller.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, attempt]);
+  const { cart, result, stale, error, requote } = useCartQuote();
 
   if (!cart.length)
     return (
@@ -87,16 +58,7 @@ function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
         <Link href="/" className={buttonClass("primary", "md", "mt-6")}>Parcourir le catalogue</Link>
       </div>
     );
-  if (error?.key === key)
-    return (
-      <RequestErrorNotice
-        message={error.message}
-        onRetry={() => {
-          setError(null);
-          setAttempt((n) => n + 1);
-        }}
-      />
-    );
+  if (error) return <RequestErrorNotice message={error} onRetry={requote} />;
   if (!result)
     return (
       <div aria-busy className="mt-8 space-y-4">
@@ -108,7 +70,6 @@ function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
     );
 
   const { quote } = result;
-  const stale = result.key !== key;
   // Quantities come from the live cart (never from an outdated quote); removed lines disappear at once.
   const qty = new Map(cart.map((l) => [l.variantId, l.quantity]));
   const lines = quote.lines.filter((l) => qty.has(l.variantId));
@@ -168,12 +129,19 @@ function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
             <div className="flex justify-between text-muted"><dt>Livraison</dt><dd>À confirmer</dd></div>
             <div className="flex justify-between border-t border-sand-deep pt-3 text-lg font-bold"><dt>Total</dt><dd className="type-price">{formatPrice(quote.subtotalMinor)}</dd></div>
           </dl>
-          <button type="button" disabled aria-describedby="checkout-note" className={buttonClass("primary", "lg", "mt-5 w-full")}>
-            Passer commande
-          </button>
-          <p id="checkout-note" className="mt-3 text-sm text-muted">
-            La commande de démonstration (sans paiement réel) arrive à la prochaine étape du projet. Prix et stock sont recalculés par le serveur.
-          </p>
+          {lines.some((l) => l.issue) ? (
+            <>
+              <button type="button" disabled aria-describedby="checkout-note" className={buttonClass("primary", "lg", "mt-5 w-full")}>
+                Passer commande
+              </button>
+              <p id="checkout-note" className="mt-3 text-sm text-warning">Ajustez les articles signalés pour continuer.</p>
+            </>
+          ) : (
+            <Link href="/checkout" className={buttonClass("primary", "lg", "mt-5 w-full")}>
+              Passer commande
+            </Link>
+          )}
+          <p className="mt-3 text-sm text-muted">Commande de démonstration, sans paiement. Prix et stock sont recalculés par le serveur.</p>
         </div>
       </aside>
     </div>

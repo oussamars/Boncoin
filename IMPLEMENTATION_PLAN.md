@@ -76,7 +76,7 @@ an evidence-log entry, and a commit block for the user.
 | T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☑ 2026-12-12 |
 | T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☑ 2026-12-12 |
 | T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☑ 2026-12-12 |
-| T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☐ |
+| T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☑ 2026-12-12 |
 | T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☐ |
 | T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☐ |
 | T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☐ |
@@ -223,3 +223,21 @@ deactivated; new codes are random. The demo admin comes from `ADMIN_EMAIL` / `AD
 **Known limits:** sessions are stateless (logout ends the session on that device only); admin lists filter in memory (fine for the demo
 catalogue, to move to the database with an accent-insensitive index for a real one); product creation and photo upload are not in scope (status
 "Archivé" withdraws a product).
+
+### 2026-12-12 · T7 Demo checkout and orders
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 114/114 (new `checkout.test.ts`: Moroccan phone numbers in local and +212 forms, every field error reported at once incl. delivery fields, order lines limited to ids and quantities) |
+| E2E | `npm run test:e2e:prod` (twice) | 174 pass, 12 skipped by design, 0 server errors. New `checkout.spec.ts`: cart → checkout → invalid form (errors next to fields, values kept, no order) → pickup (desktop) or delivery (mobile) → confirmation with reference; order snapshot, stock decremented, cart emptied; confirmation hidden from another browser; axe on the filled form and the confirmation; stock taken meanwhile → refused with the summary updated; price changed after display → refused, never charged silently; two customers on the last unit → exactly one order; tampered fields (quantity over stock, lowered total, unknown item, broken JSON) → refused, nothing written; empty cart. `/checkout` added to the axe list |
+| Stress | `E2E_PROD=1 npx playwright test journeys checkout --repeat-each=3 --workers=1` (twice) | 90/90 |
+| Code review | `/code-review medium` | 3 findings, all fixed: stock quoted over all stores but taken from one (now the same rows, locked with `FOR UPDATE`); after a "price changed" refusal the old total could be resent before the new quote arrived (quote now stale until the re-quote answers); delivery fields could stay hidden when the browser restored the radio |
+| Screenshots | scripted, 360/390/768/1440 + confirmation 1440/390 | form with errors, summary, confirmation; 0 overflow |
+
+**Design:** the client sends variant ids, quantities and the total it displayed; the server re-reads prices and stock in one transaction,
+refuses if the total differs (no silent repricing), locks the inventory rows and decrements them, then snapshots title, reference, unit
+price and quantity per line. Reference `DEMO-XXXXXX` (Crockford). The confirmation shows contact details, so it opens only in the browser that
+placed the order (httpOnly cookie listing its order ids). No payment, notification or fulfilment; delivery fees are shown as "à confirmer"
+(no policy invented) and the total covers items only. A `CHECKOUT_DEMO` event is recorded (anonymous session id, no contact data).
+**Known limits:** no order list in the admin yet (T8 counts checkouts); stock is not given back when a demo order is deleted.
+

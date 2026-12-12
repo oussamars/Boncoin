@@ -13,7 +13,11 @@ test("home → category → product → cart, priced by the server", async ({ pa
   await page.goto("/cart");
   await expect(page.getByRole("link", { name: "Réfrigérateur 2 portes 450 L No Frost", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Récapitulatif" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Passer commande" })).toBeDisabled();
+  await page.getByRole("link", { name: "Passer commande" }).click();
+  await expect(page).toHaveURL("/checkout");
+  await expect(page.getByRole("button", { name: /Valider la commande/ })).toBeEnabled();
+  await page.goBack();
+  await expect(page).toHaveURL("/cart");
   await page.getByRole("button", { name: "Retirer" }).click();
   await expect(page.getByText("Votre panier est vide")).toBeVisible();
   await expect(page.getByText(/retiré du panier/)).toBeVisible();

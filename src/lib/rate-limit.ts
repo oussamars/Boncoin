@@ -24,6 +24,8 @@ export const RATE_RULES = {
   // Label scans: a whole shop on one Wi-Fi address scans far less than this.
   qrScan: { limit: 300, windowMs: 60_000 },
   storeMode: { limit: 120, windowMs: 60_000 },
+  // Demo orders: a few per person; a shop's shared address stays well below this.
+  checkout: { limit: 30, windowMs: 60_000 },
   // Password guessing: a handful of tries per minute and address.
   adminLogin: { limit: 10, windowMs: 60_000 },
   adminWrite: { limit: 300, windowMs: 60_000 },

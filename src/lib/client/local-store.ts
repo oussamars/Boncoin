@@ -122,6 +122,12 @@ export function restoreCartLine(line: CartLine, index: number) {
   cartStore.set(lines.slice(0, MAX_CART_LINES));
 }
 
+/** After a demo order: removes the ordered lines (anything added meanwhile in another tab stays). */
+export function removeCartLines(variantIds: string[]) {
+  const ordered = new Set(variantIds);
+  cartStore.set(cartStore.read().filter((l) => !ordered.has(l.variantId)));
+}
+
 export function cartCount(lines: CartLine[]) {
   return lines.reduce((n, l) => n + l.quantity, 0);
 }

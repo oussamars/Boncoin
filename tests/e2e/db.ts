@@ -38,3 +38,39 @@ export async function productPrice(sku: string): Promise<number> {
 export async function deleteLabel(code: string) {
   await pool.query(`DELETE FROM "QRCode" WHERE code = $1`, [code]);
 }
+
+export async function stockOf(variantId: string): Promise<number> {
+  const { rows } = await pool.query(`SELECT COALESCE(SUM(quantity), 0)::int AS q FROM "Inventory" WHERE "variantId" = $1`, [variantId]);
+  return rows[0].q;
+}
+
+export async function setStock(variantId: string, quantity: number) {
+  await pool.query(`UPDATE "Inventory" SET quantity = $2 WHERE "variantId" = $1`, [variantId, quantity]);
+}
+
+export async function setProductPrice(sku: string, priceMinor: number) {
+  await pool.query(`UPDATE "Product" SET "priceMinor" = $2 WHERE sku = $1`, [sku, priceMinor]);
+}
+
+/** Orders containing a variant (tests run in parallel: count only what the test itself could create). */
+export async function ordersWith(variantId: string): Promise<number> {
+  const { rows } = await pool.query(`SELECT COUNT(DISTINCT "orderId")::int AS n FROM "OrderItem" WHERE "variantId" = $1`, [variantId]);
+  return rows[0].n;
+}
+
+export async function orderByReference(reference: string) {
+  const { rows } = await pool.query(`SELECT o.*, (SELECT json_agg(i) FROM "OrderItem" i WHERE i."orderId" = o.id) AS items FROM "Order" o WHERE reference = $1`, [reference]);
+  return rows[0] as { id: string; fulfillment: string; customerPhone: string; city: string | null; totalMinor: number; items: { sku: string; quantity: number; unitPriceMinor: number }[] } | undefined;
+}
+
+export async function deleteOrder(reference: string) {
+  await pool.query(`DELETE FROM "Order" WHERE reference = $1`, [reference]);
+}
+
+/** Removes the orders a test created for a variant (the newest ones, beyond `keep`). */
+export async function deleteOrdersWith(variantId: string, keep: number) {
+  await pool.query(
+    `DELETE FROM "Order" WHERE id IN (SELECT o.id FROM "Order" o JOIN "OrderItem" i ON i."orderId" = o.id WHERE i."variantId" = $1 ORDER BY o."createdAt" DESC LIMIT GREATEST((SELECT COUNT(DISTINCT "orderId") FROM "OrderItem" WHERE "variantId" = $1) - $2, 0))`,
+    [variantId, keep],
+  );
+}
