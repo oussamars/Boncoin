@@ -29,3 +29,12 @@ export async function setProductStatus(sku: string, status: "ACTIVE" | "ARCHIVED
 export async function setProductSlug(sku: string, slug: string) {
   await pool.query(`UPDATE "Product" SET slug = $2 WHERE sku = $1`, [sku, slug]);
 }
+
+export async function productPrice(sku: string): Promise<number> {
+  const { rows } = await pool.query(`SELECT "priceMinor" FROM "Product" WHERE sku = $1`, [sku]);
+  return rows[0].priceMinor;
+}
+
+export async function deleteLabel(code: string) {
+  await pool.query(`DELETE FROM "QRCode" WHERE code = $1`, [code]);
+}

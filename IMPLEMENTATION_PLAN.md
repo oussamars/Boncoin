@@ -75,7 +75,7 @@ an evidence-log entry, and a commit block for the user.
 | T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable || ☑ 2026-12-12 |
 | T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☑ 2026-12-12 |
 | T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☑ 2026-12-12 |
-| T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☐ |
+| T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☑ 2026-12-12 |
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☐ |
 | T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☐ |
 | T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☐ |
@@ -205,3 +205,21 @@ Store mode is read from the cookie in `<Suspense>` holes (banner, store block), 
 The in-page camera uses `BarcodeDetector` when available (starts only on tap), otherwise explains the phone camera and typed-code alternatives.
 **Not done here:** real-phone test of a printed label (T11, needs HTTPS deploy); the "Demander un vendeur" demo queue (brief: optional) and the assistant action (T9). Real HTTP 404 for unknown product slugs (still 200 + noindex) moved to T11: it needs a cached slug list in `proxy.ts` and is unrelated to labels.
 
+
+### 2026-12-12 · T6 Admin
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 106/106 (new `admin-auth.test.ts`: scrypt hash/verify and salting, signed session tokens (expiry, tampering, other secret, bound to the password hash), typed amounts → centimes incl. fr-MA "8.990", return path after login) |
+| E2E | `ADMIN_PASSWORD=… npm run test:e2e:prod` (twice) | 164 pass, 8 skipped by design, 0 server errors. New `admin.spec.ts`: every admin URL and the QR image 307 to login without a session (forged cookie too), login returns to the page asked for, logout; wrong password = one generic message, 11th try refused; price edit visible at once online and in store mode, then restored; crossed-out price ≤ price refused with typed values kept; write after the session ended → "session expirée", nothing written; labels: create (unknown SKU refused), scan, deactivate → fallback, reactivate, remap → scan opens the new product, SVG/PNG downloads, print sheet. Writes run on desktop only, in order. `/admin/login` added to the axe list |
+| Stress | `E2E_PROD=1 npx playwright test admin --repeat-each=3 --workers=1` | 21/21 (one worker: copies of the serial group would edit the same product) |
+| Code review | `/code-review medium` | 7 findings, all fixed: "8.990" read as 8,99 DH, expired session silently dropped a save (proxy now lets actions answer), no admin error page, remap/toggle of a vanished label crashed, stock shown as a total but saved to one store, crossed-out price not checked against variant prices, remap to a product not on sale reported as success |
+| Screenshots | scripted login, 1440 + 390, print media | list, edit form, labels, printable sheet (3 per row, QR + code + short URL + demo price); 0 overflow |
+
+**Design:** the storefront moved into the `(shop)` route group so the admin has its own frame. Sessions: signed httpOnly cookie on `/admin`
+(8 h, SameSite strict), bound to the password hash; `src/proxy.ts` gives a real 307 before rendering; pages and actions re-check against the
+database. Product writes run in one transaction and call `updateTag(CATALOG_TAG)`. Labels keep their printed code when remapped or
+deactivated; new codes are random. The demo admin comes from `ADMIN_EMAIL` / `ADMIN_PASSWORD` at seed time (no default password).
+**Known limits:** sessions are stateless (logout ends the session on that device only); admin lists filter in memory (fine for the demo
+catalogue, to move to the database with an accent-insensitive index for a real one); product creation and photo upload are not in scope (status
+"Archivé" withdraws a product).

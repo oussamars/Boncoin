@@ -21,6 +21,7 @@ const pages = [
   "/scanner?etat=inconnu&code=ZZZZZZ",
   `/q/${demoQrCode("BC-0034")}`,
   "/credits",
+  "/admin/login",
   "/page-inexistante",
 ];
 

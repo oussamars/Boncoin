@@ -71,6 +71,9 @@ npm run test:e2e:prod         # build + next start on :3100: the reference run f
   E2E tests that exhaust a bucket must send their own `x-forwarded-for`.
 - Playwright cannot import the generated Prisma client (ESM-only): e2e tests read the database with plain SQL via `tests/e2e/db.ts`.
 - A server action must not `redirect()` to a route handler (e.g. `/q/CODE`): the client router gets stuck. Share the logic instead (`openLabel`).
+- Storefront routes live in `src/app/(shop)/` (its layout brings the shop frame); `/admin` has its own. The root `not-found.tsx` wraps `ShopChrome`.
+- Client components using `usePathname`/`useSearchParams` in layouts must sit under `<Suspense>`, or dynamic pages fail at request time.
+- Admin e2e tests need `ADMIN_PASSWORD` in the environment (skipped otherwise); stress them with `--workers=1`.
 - `tests/e2e/a11y.spec.ts` fails on any axe violation above "minor": add new pages to its list.
 - Next's route announcer is `role="alert"`: target a field's own message by id in tests.
 

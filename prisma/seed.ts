@@ -10,6 +10,7 @@ import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { attributesSchema, ATTRIBUTE_SETS } from "../src/lib/catalog/attributes";
 import { demoIds } from "../src/lib/ids";
 import { demoQrCode, RETIRED_DEMO_LABEL } from "../src/lib/qr/demo-codes";
+import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/lib/admin/password";
 import { categories } from "./seed-data/categories";
 import { collections } from "./seed-data/collections";
 import { products, type SeedProduct } from "./seed-data/products";
@@ -80,6 +81,19 @@ async function wipe() {
   await prisma.category.deleteMany({ where: { parentId: { not: null } } });
   await prisma.category.deleteMany();
   await prisma.store.deleteMany();
+  await prisma.adminUser.deleteMany();
+}
+
+/** Demo admin from .env (ADMIN_EMAIL, ADMIN_PASSWORD). No password set → no admin account, never a default one. */
+async function seedAdmin() {
+  const email = (process.env.ADMIN_EMAIL || "admin@demo.local").trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD ?? "";
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    console.warn(`No admin account: set ADMIN_PASSWORD (${MIN_PASSWORD_LENGTH}+ characters) in .env, then reseed.`);
+    return null;
+  }
+  await prisma.adminUser.create({ data: { id: "adm_demo", email, name: "Admin démo", passwordHash: await hashPassword(password) } });
+  return email;
 }
 
 function imageCreate(list: SeedImage[] | undefined, title: string): Prisma.ProductImageCreateWithoutProductInput[] {
@@ -237,13 +251,15 @@ async function main() {
     });
   }
 
+  const admin = await seedAdmin();
+
   const withImages = products.filter((p) => images.products[p.slug]?.length).length;
   const diySubs = new Set(categories.find((c) => c.slug === "bricolage")!.children.map((c) => c.slug));
   const pro = products.filter((p) => diySubs.has(p.category)).length;
   console.log(
     `Seeded ${products.length} demo products (${pro} bricolage = ${Math.round((pro / products.length) * 100)} %), ` +
       `${catId.size} categories, ${collections.length} collections, ${relations.length} relations, ${labels.length} QR labels, ` +
-      `${withImages}/${products.length} products with photos.`,
+      `${withImages}/${products.length} products with photos. Admin: ${admin ?? "none"}.`,
   );
 }
 

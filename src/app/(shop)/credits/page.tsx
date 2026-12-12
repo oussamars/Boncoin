@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/listing/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { getImageCredits } from "@/lib/catalog/queries";
-import images from "../../../prisma/seed-data/images.json";
+import images from "../../../../prisma/seed-data/images.json";
 
 export const metadata: Metadata = { title: "Crédits photos" };
 

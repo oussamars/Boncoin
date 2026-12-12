@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 import { Heart, House, LayoutGrid, ScanLine, ShoppingBag } from "lucide-react";
 import type { NavCategory } from "@/lib/catalog/types";
 import { cartCount, useCart, useFavorites } from "@/lib/client/local-store";
@@ -19,13 +19,27 @@ function Badge({ value }: { value: number }) {
   );
 }
 
-/** Mobile bottom navigation (< lg): Accueil / Catégories / Scanner / Favoris / Panier. */
+/**
+ * Mobile bottom navigation (< lg): Accueil / Catégories / Scanner / Favoris / Panier. The current page is marked
+ * once the URL is known; before that (fallback) the same links render unmarked.
+ */
 export function BottomNav({ categories }: { categories: NavCategory[] }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<BottomNavView categories={categories} pathname={null} />}>
+      <CurrentBottomNav categories={categories} />
+    </Suspense>
+  );
+}
+
+function CurrentBottomNav({ categories }: { categories: NavCategory[] }) {
+  return <BottomNavView categories={categories} pathname={usePathname()} />;
+}
+
+function BottomNavView({ categories, pathname }: { categories: NavCategory[]; pathname: string | null }) {
   const favorites = useFavorites();
   const cart = useCart();
   const sheetRef = useRef<HTMLDialogElement>(null);
-  const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const active = (href: string) => (href === "/" ? pathname === "/" : !!pathname?.startsWith(href));
 
   return (
     <>
