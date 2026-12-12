@@ -1,3 +1,4 @@
+import { householdFor } from "@/lib/assistant/understand";
 import Link from "next/link";
 import type { ProductDetailData } from "@/lib/catalog/types";
 import { formatAttributeValue } from "@/lib/catalog/attributes";
@@ -55,11 +56,7 @@ export function FridgeGuide({ fridges }: { fridges: ProductDetailData[] }) {
   );
 }
 
-/** Indicative household size from capacity (rule of thumb, shown as such). */
+/** Indicative household size from capacity (shared rule of thumb, also used by the assistant). */
 function familyFit(liters: number): string {
-  if (!liters) return "Non communiqué";
-  if (liters < 300) return "1 à 2 personnes";
-  if (liters < 400) return "3 à 4 personnes";
-  if (liters < 500) return "4 à 5 personnes";
-  return "5 personnes et plus";
+  return liters ? householdFor("fridge", liters) : "Non communiqué";
 }

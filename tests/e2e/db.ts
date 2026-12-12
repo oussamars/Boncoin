@@ -84,3 +84,9 @@ export async function eventColumns(): Promise<string[]> {
   const { rows } = await pool.query(`SELECT column_name FROM information_schema.columns WHERE table_name = 'Event' ORDER BY column_name`);
   return rows.map((r) => r.column_name);
 }
+
+/** Ids of products on sale among `ids` (answers must only show real, on-sale products). */
+export async function activeProductIds(ids: string[]): Promise<string[]> {
+  const { rows } = await pool.query(`SELECT id FROM "Product" WHERE id = ANY($1) AND status = 'ACTIVE'`, [ids]);
+  return rows.map((r) => r.id);
+}

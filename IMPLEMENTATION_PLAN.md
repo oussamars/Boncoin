@@ -78,7 +78,7 @@ an evidence-log entry, and a commit block for the user.
 | T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☑ 2026-12-12 |
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☑ 2026-12-12 |
 | T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☑ 2026-12-12 |
-| T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☐ |
+| T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ◐ T9a (demo mode) ☑ 2026-12-12 · T9b (Gemini) ☐ |
 | T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☐ |
 | T11 | Vercel + Neon deploy, printed QR on a real phone, Lighthouse/a11y pass, FR/AR dictionary + RTL check, README, presentation script | brief definition of done on the HTTPS preview | ☐ |
 
@@ -258,4 +258,22 @@ device, not a person. Views, comparisons (products shown in a comparison of 2+) 
 to a scan. Counts are real rows only (tests and the team's own trials included), with a confirmed "reset counters" before a presentation.
 **Known limits:** dedupe is best effort (two beacons in the same instant may both count); a visitor blocking cookies gets a new session
 per event; bots that run JavaScript are counted.
+
+### 2026-12-12 · T9a Assistant: catalogue tools and "Mode démo"
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 127/127 (new `assistant-understand.test.ts`: the 4 brief prompts, Darija and Arabic intents, household size in digits / French / Darija / Arabic words incl. "2 enfants, on est 4", energy vs water consumption, sizing ranges shared with the home guide, boundaries) |
+| E2E | `npm run test:e2e:prod` (twice) | 208 pass, 12 skipped by design, 0 server errors. New `assistant.spec.ts`: quick prompts on a product page (family of 5, cheaper model with price gap and spec differences computed in code, No Frost, accessories) labelled "Mode démo"; missing spec, sold-out product (alternatives in stock), no accessories → said plainly; French / Darija / Arabic; search-page family and cheapest questions; kind named in the question wins over the page search; filters disclosed; ordinary words do not trigger unrelated specs; every product in answers exists and is on sale; prompt injection returns no secret; input limits, cross-site and plain-text posts refused; `ASSISTANT_QUESTION` event without the question text; API failure → error with a catalogue search link; store mode links to the assistant; axe on the panel |
+| Stress | `E2E_PROD=1 npx playwright test assistant --repeat-each=3` | 66/66 |
+| Code review | `/code-review medium` | 7 findings, all fixed: search-page follow-ups looped, "moins cher" limited to 50 hits and blind to filters (now all hits, filters disclosed), fridge sizing contradicted the home guide (one shared table), first-word spec matching ("passe" → lave-vaisselle), discount shown when compare-at ≤ price, "consommation" always read as energy class, first number taken as household size |
+| Screenshots | scripted, 360/390/768/1440 | panel with two answers and a product card; 0 overflow |
+
+**Design:** `/api/assistant` (Zod, same-origin JSON only, 120/min per address) loads on-sale catalogue data through the cached queries
+and answers with rules (`src/lib/assistant/understand.ts`, pure) and catalogue tools (`demo.ts`: product specs, curated accessories,
+same-kind cheaper alternative, stock and indicative zone, search). Answers are structured (paragraphs, real product cards, follow-ups,
+search fallback) and rendered as text. Household sizing is an indicative rule of thumb shared with the home page guide and labelled as
+such. The panel says "Mode démo … sans intelligence artificielle"; the conversation is kept in the page only, questions are not stored.
+**Known limits:** answers are in French (Arabic questions get a note); questions outside the recognised intents fall back to a catalogue
+search. Next: T9b, a Gemini adapter using the same tools, with this mode as fallback.
 

@@ -10,6 +10,8 @@ import { Container } from "@/components/ui/container";
 import { getCategories } from "@/lib/catalog/queries";
 import { priceLabel } from "@/lib/search/parse";
 import { searchCatalog } from "@/lib/search/server";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
+import { SEARCH_PROMPTS } from "@/lib/assistant/understand";
 
 export const metadata: Metadata = { title: "Recherche", robots: { index: false } };
 
@@ -64,7 +66,19 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
         <p className="mt-4 text-[0.9375rem] text-muted">Aucun produit ne contient tous vos mots : voici les plus proches.</p>
       )}
       {hits.length > 0 ? (
-        <FilteredResults pool={hits.map((h) => h.doc)} params={params} sort={parseSort(params.tri)} basePath="/search" search />
+        <>
+          <FilteredResults pool={hits.map((h) => h.doc)} params={params} sort={parseSort(params.tri)} basePath="/search" search />
+          <div className="mt-14">
+            <AssistantPanel
+              key={q}
+              title="Besoin d'aide pour choisir ?"
+              intro={`Posez une question sur les résultats pour « ${q} » : les réponses viennent du catalogue.`}
+              prompts={SEARCH_PROMPTS}
+              query={q}
+              filtered={Object.keys(params).some((k) => k !== "q" && k !== "tri")}
+            />
+          </div>
+        </>
       ) : filteredOut ? (
         <div className="mt-6 rounded-(--radius-frame) bg-sand p-6">
           <p className="type-h3">Aucun produit ne correspond à ces critères</p>

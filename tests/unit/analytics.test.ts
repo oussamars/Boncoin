@@ -30,7 +30,7 @@ describe("summarize", () => {
   it("shows every metric at zero when nothing was recorded", () => {
     const s = summarize([]);
     expect(s.events).toBe(0);
-    expect(s.metrics.map((m) => m.total.events)).toEqual([0, 0, 0, 0, 0]);
+    expect(s.metrics.map((m) => m.total.events)).toEqual([0, 0, 0, 0, 0, 0]);
   });
 });
 

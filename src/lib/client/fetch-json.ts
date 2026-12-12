@@ -25,6 +25,8 @@ export function requestErrorMessage(err: unknown, action: string): string {
     const wait = err.retryAfterSeconds ? ` dans ${err.retryAfterSeconds} s` : " dans un instant";
     return `Beaucoup de demandes en même temps. Réessayez${wait}.`;
   }
-  if (err instanceof RequestError) return `Impossible de ${action} pour le moment. Réessayez dans un instant.`;
-  return `Impossible de ${action}. Vérifiez votre connexion, puis réessayez.`;
+  // French elision: "d'obtenir", "de calculer".
+  const of = /^[aeiouéèêâîôûh]/i.test(action) ? `d'${action}` : `de ${action}`;
+  if (err instanceof RequestError) return `Impossible ${of} pour le moment. Réessayez dans un instant.`;
+  return `Impossible ${of}. Vérifiez votre connexion, puis réessayez.`;
 }

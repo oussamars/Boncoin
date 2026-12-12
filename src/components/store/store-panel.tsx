@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GitCompareArrows, MapPin } from "lucide-react";
+import { GitCompareArrows, MapPin, MessageCircleQuestion } from "lucide-react";
 import { Frame } from "@/components/ui/frame";
 import { hasPriceRange } from "@/lib/catalog/compare";
 import type { ProductCardData, ProductDetailData } from "@/lib/catalog/types";
@@ -72,6 +72,13 @@ export async function StorePanel({ product }: { product: ProductDetailData }) {
           </ul>
         </>
       )}
+      <a
+        href="#assistant"
+        className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-control) border border-ink px-3 text-sm font-semibold hover:bg-sand"
+      >
+        <MessageCircleQuestion aria-hidden size={16} />
+        Poser une question sur ce produit
+      </a>
       <p className="mt-3 text-sm text-muted">Votre panier et vos favoris vous suivent : vous pouvez aussi finir plus tard, en ligne.</p>
     </section>
   );

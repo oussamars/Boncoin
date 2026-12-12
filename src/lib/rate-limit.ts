@@ -26,6 +26,8 @@ export const RATE_RULES = {
   storeMode: { limit: 120, windowMs: 60_000 },
   // Anonymous measurement beacons: a few per page viewed.
   events: { limit: 600, windowMs: 60_000 },
+  // Assistant questions: people type, so a shop's shared address stays well below this.
+  assistant: { limit: 120, windowMs: 60_000 },
   // Demo orders: a few per person; a shop's shared address stays well below this.
   checkout: { limit: 30, windowMs: 60_000 },
   // Password guessing: a handful of tries per minute and address.
