@@ -5,7 +5,8 @@
  */
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
-import { MAX_CART_LINES, MAX_FAVORITES, MAX_QTY } from "@/lib/limits";
+import { idSchema } from "@/lib/ids";
+import { MAX_CART_LINES, MAX_COMPARE, MAX_FAVORITES, MAX_QTY } from "@/lib/limits";
 
 function createStore<T>(key: string, schema: z.ZodType<T>, fallback: T) {
   let cache: T = fallback;
@@ -145,4 +146,49 @@ export function rememberSearch(query: string) {
 
 export function clearRecentSearches() {
   recentSearchesStore.set([]);
+}
+
+// ── Compare (2 to 4 products) ────────────────────────────────
+export { MAX_COMPARE };
+const compareSchema = z.array(idSchema).max(MAX_COMPARE);
+const EMPTY_COMPARE: string[] = [];
+export const compareStore = createStore("bc:compare:v1", compareSchema, EMPTY_COMPARE);
+
+export function useCompare() {
+  return compareStore.useValue();
+}
+
+/** Adds or removes a product. A fifth product is refused (the customer chooses which one to drop). */
+export function toggleCompare(productId: string): "added" | "removed" | "full" {
+  const current = compareStore.read();
+  if (current.includes(productId)) {
+    compareStore.set(current.filter((id) => id !== productId));
+    return "removed";
+  }
+  if (current.length >= MAX_COMPARE) return "full";
+  compareStore.set([...current, productId]);
+  return "added";
+}
+
+export function removeFromCompare(productId: string) {
+  compareStore.set(compareStore.read().filter((id) => id !== productId));
+}
+
+export function setCompare(ids: string[]) {
+  compareStore.set(ids.filter((id) => idSchema.safeParse(id).success).slice(0, MAX_COMPARE));
+}
+
+const sameIds = (a: string[], b: string[]) => a.length === b.length && a.every((id) => b.includes(id));
+
+/**
+ * The comparison page changed from `prev` to `next`. The device list follows only if it was this page's list
+ * (or empty): a shared link never silently replaces the visitor's own comparison.
+ */
+export function followComparePage(prev: string[], next: string[]) {
+  const current = compareStore.read();
+  if (!current.length || sameIds(current, prev)) setCompare(next);
+}
+
+export function compareListMatches(ids: string[]) {
+  return sameIds(compareStore.read(), ids);
 }

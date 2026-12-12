@@ -12,6 +12,8 @@ const pages = [
   "/search?q=zzzqqq",
   "/search?q=frigo%20moins%20de%201000%20dh",
   "/favorites",
+  "/compare?ids=p_bc0033,p_bc0034",
+  "/compare",
   "/cart",
   "/store",
   "/scanner",

@@ -4,6 +4,7 @@ import { Frame } from "@/components/ui/frame";
 import { Price } from "@/components/ui/price";
 import { StockLine } from "@/components/ui/stock-line";
 import { Tag } from "@/components/ui/tag";
+import { CompareButton } from "./compare-button";
 import { FavoriteButton } from "./favorite-button";
 
 interface ProductCardProps {
@@ -50,6 +51,7 @@ export function ProductCard({ product, sizes = "(min-width: 1200px) 22vw, (min-w
           <Price priceMinor={product.priceMinor} maxPriceMinor={product.maxPriceMinor} compareAtMinor={product.compareAtMinor} />
           <StockLine stock={product.stock} className="text-[0.8125rem]!" />
         </div>
+        <CompareButton productId={product.id} title={product.title} className="-mb-2" />
       </div>
     </article>
   );

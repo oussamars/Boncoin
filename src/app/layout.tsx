@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { preconnect } from "react-dom";
 import { Bricolage_Grotesque } from "next/font/google";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { CompareTray } from "@/components/product/compare-tray";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getCategories, getStore } from "@/lib/catalog/queries";
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteHeader categories={categories} />
         <main id="contenu">{children}</main>
         <SiteFooter categories={categories} store={store} />
+        <CompareTray />
         <BottomNav categories={categories.map(({ slug, name, isPro, productCount, children }) => ({ slug, name, isPro, productCount, children }))} />
       </body>
     </html>

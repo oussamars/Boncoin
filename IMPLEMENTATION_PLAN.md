@@ -73,7 +73,7 @@ an evidence-log entry, and a commit block for the user.
 | T1 | Search engine core: index, FR/Darija/Arabic dictionary, fuzzy (Damerau-Levenshtein), SKU, budget/capacity parser, ranking | all brief §6 examples correct, no hallucinated matches, p95 < 300 ms measured | ☑ 2026-12-12 |
 | T2 | Results + facets on search and category pages: URL state, category-specific filters, mobile drawer, active chips (incl. parsed budget), clear-all, no-results guidance | "search frigo, filter price" works on mobile + desktop, state survives reload | ☑ 2026-12-12 |
 | T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable || ☑ 2026-12-12 |
-| T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☐ |
+| T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☑ 2026-12-12 |
 | T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☐ |
 | T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☐ |
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☐ |
@@ -173,4 +173,19 @@ Added `npm run test:e2e:prod` (build + `next start` on :3100) as the reference r
 **Design:** `GET /api/search/suggest` (Zod, rate-limited, `private, max-age=60`) runs the same engine as `/search`, so suggestions never contradict the results page; approximate matches are not suggested.
 The field is an ARIA 1.2 combobox but still a GET form (works before hydration and without JavaScript). 150 ms debounce, aborted stale requests, a small in-page cache.
 Suggestions are fetched only while the list is open (a prefilled field on `/search` does not fetch on load). Recent searches (6) stay in this browser's localStorage.
+
+### 2026-12-12 · T4 Compare
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 91/91 (new `compare.test.ts`: aligned spec rows and differences, gaps in centimes, ties all "le moins cher", no gap for different kinds or version-dependent prices, rows nobody communicates dropped, cheaper / next-up alternatives) |
+| E2E | `npm run test:e2e:prod` (twice) | 129 pass, 5 skipped by design. New `compare.spec.ts` on desktop + mobile: 2 fridges from the listing → tray → `/compare`, differences flagged, gap "+2 500 DH", persists after reload; "only differences"; add an alternative / remove a column; 5th product refused with a message that clears once there is room; mixed kinds explained; empty and vanished-product states; a shared link does not replace the visitor's list. `/compare` pages added to the axe list |
+| Stress | `E2E_PROD=1 npx playwright test compare --repeat-each=3` | 48/48 |
+| Code review | `/code-review medium` | 5 findings, all fixed with tests: endless "Chargement" with an invalid or vanished saved id (mutation-checked), refusal message stayed after the list changed, only one of tied cheapest products tagged, exact gaps stated for version-dependent prices, a shared link silently replaced the visitor's own list (now an explicit "Remplacer ma comparaison") |
+| Screenshots | MCP 390 + 1440, `scripts/shot.ts` 360 + 768, `scripts/overflow.ts` 360/768 | values aligned under each product on phones (label row above), 3–4 products scroll sideways inside the table, no page overflow |
+
+**Design:** `/compare?ids=` is server-rendered from validated ids, so a comparison can be shared. The device list (localStorage, max 4) follows the page only when it was empty or was this page's list.
+Rows come from the attribute set (`specRows`), so labels and units match the product page. Gaps are computed in centimes and shown only between products of the same kind with fixed prices.
+Different kinds get price and availability side by side, plus "Garder seulement : …" for any kind with 2+ products. Alternatives: closest cheaper and next more expensive in stock, same kind and rayon.
+**Known issue:** the 4-column phone view scrolls sideways; spec labels scroll with the values, so after scrolling right a label can be out of view. To revisit in T11 (sticky label) if it bothers testers.
 

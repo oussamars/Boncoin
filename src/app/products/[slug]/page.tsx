@@ -6,6 +6,7 @@ import { Store, Truck } from "lucide-react";
 import { Breadcrumbs } from "@/components/listing/breadcrumbs";
 import { Gallery } from "@/components/product/gallery";
 import { ProductCard } from "@/components/product/product-card";
+import { CompareButton } from "@/components/product/compare-button";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { ShareButton } from "@/components/product/share-button";
 import { SpecTable } from "@/components/product/spec-table";
@@ -92,6 +93,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
                   basePriceMinor={product.basePriceMinor}
                 />
               </div>
+              <CompareButton productId={product.id} title={product.title} variant="panel" className="mt-3" />
 
               <ul className="mt-6 space-y-3 border-t border-line pt-5 text-[0.9375rem]">
                 <li className="flex gap-3">
