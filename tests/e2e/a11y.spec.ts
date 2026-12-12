@@ -1,0 +1,30 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const pages = [
+  "/",
+  "/categories/electromenager",
+  "/collections/salon",
+  "/products/refrigerateur-2-portes-450l-no-frost",
+  "/products/tapis-geometrique-ras",
+  "/search?q=frigo",
+  "/search?q=zzzqqq",
+  "/favorites",
+  "/cart",
+  "/store",
+  "/scanner",
+  "/credits",
+  "/page-inexistante",
+];
+
+for (const path of pages) {
+  test(`a11y: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    const blocking = violations
+      .filter((v) => v.impact !== "minor")
+      .map((v) => `${v.impact} ${v.id}: ${v.help} → ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+    expect(blocking, blocking.join("\n")).toEqual([]);
+  });
+}

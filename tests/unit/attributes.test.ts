@@ -34,3 +34,14 @@ describe("summarize counts", () => {
     expect(summarize("wellness", { seats: 1 })).toBe("1 place");
   });
 });
+
+describe("formatAttributeValue thousands", () => {
+  it("groups thousands with a no-break space, never a dot", () => {
+    expect(formatAttributeValue("powerW", 1700)).toBe("1 700 W");
+    expect(formatAttributeValue("spinRpm", 1400)).toBe("1 400 tr/min");
+    expect(formatAttributeValue("powerW", 800)).toBe("800 W");
+  });
+  it("keeps decimals with a comma", () => {
+    expect(formatAttributeValue("batteryAh", 2.5)).toBe("2,5 Ah");
+  });
+});

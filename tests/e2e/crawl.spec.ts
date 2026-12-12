@@ -15,6 +15,10 @@ test("no broken internal links, images or console errors", async ({ page, reques
     const res = await request.get(href);
     if (res.status() >= 400) broken.push(`${res.status()} ${href}`);
   }
+  for (const asset of ["/favicon.ico", "/icon.svg", "/robots.txt"]) {
+    const res = await request.get(asset);
+    if (res.status() >= 400) broken.push(`${res.status()} ${asset}`);
+  }
   expect(broken).toEqual([]);
 
   const errors: string[] = [];
