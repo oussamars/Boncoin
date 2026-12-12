@@ -10,6 +10,7 @@ import { CompareButton } from "@/components/product/compare-button";
 import { PurchasePanel } from "@/components/product/purchase-panel";
 import { ShareButton } from "@/components/product/share-button";
 import { SpecTable } from "@/components/product/spec-table";
+import { StorePanel } from "@/components/store/store-panel";
 import { Container } from "@/components/ui/container";
 import { Tag } from "@/components/ui/tag";
 import { getProduct, getProductSlugs } from "@/lib/catalog/queries";
@@ -94,6 +95,9 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
                 />
               </div>
               <CompareButton productId={product.id} title={product.title} variant="panel" className="mt-3" />
+              <Suspense fallback={null}>
+                <StorePanel product={product} />
+              </Suspense>
 
               <ul className="mt-6 space-y-3 border-t border-line pt-5 text-[0.9375rem]">
                 <li className="flex gap-3">

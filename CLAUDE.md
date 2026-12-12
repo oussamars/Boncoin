@@ -69,6 +69,8 @@ npm run test:e2e:prod         # build + next start on :3100: the reference run f
   After `npm run db:seed`, restart a running `next start` so `'use cache'` entries are not served stale.
 - Every public route handler and server action calls `limitRequest()` (`src/lib/rate-limit.ts`, in-memory, single instance).
   E2E tests that exhaust a bucket must send their own `x-forwarded-for`.
+- Playwright cannot import the generated Prisma client (ESM-only): e2e tests read the database with plain SQL via `tests/e2e/db.ts`.
+- A server action must not `redirect()` to a route handler (e.g. `/q/CODE`): the client router gets stuck. Share the logic instead (`openLabel`).
 - `tests/e2e/a11y.spec.ts` fails on any axe violation above "minor": add new pages to its list.
 - Next's route announcer is `role="alert"`: target a field's own message by id in tests.
 

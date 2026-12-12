@@ -74,7 +74,7 @@ an evidence-log entry, and a commit block for the user.
 | T2 | Results + facets on search and category pages: URL state, category-specific filters, mobile drawer, active chips (incl. parsed budget), clear-all, no-results guidance | "search frigo, filter price" works on mobile + desktop, state survives reload | ☑ 2026-12-12 |
 | T3 | Autocomplete: ARIA combobox, ≥ 2 chars, debounce, products + categories + recent searches, `/api/search/suggest` | keyboard-only and touch usable || ☑ 2026-12-12 |
 | T4 | Compare: 2–4 items, tray, `/compare` aligned specs + differences, mixed-category message | "compare two items" works, persists | ☑ 2026-12-12 |
-| T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☐ |
+| T5 | QR + store mode: codes, `/q/[code]` (anonymous session, SCAN event, 307), fallback, store-mode UI + switch, camera scanner with manual fallback, real 404 via proxy | correct product in store mode, slug change safe, cart kept on switch | ☑ 2026-12-12 |
 | T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☐ |
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☐ |
 | T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☐ |
@@ -188,4 +188,20 @@ Suggestions are fetched only while the list is open (a prefilled field on `/sear
 Rows come from the attribute set (`specRows`), so labels and units match the product page. Gaps are computed in centimes and shown only between products of the same kind with fixed prices.
 Different kinds get price and availability side by side, plus "Garder seulement : …" for any kind with 2+ products. Alternatives: closest cheaper and next more expensive in stock, same kind and rayon.
 **Known issue:** the 4-column phone view scrolls sideways; spec labels scroll with the values, so after scrolling right a label can be out of view. To revisit in T11 (sticky label) if it bothers testers.
+
+### 2026-12-12 · T5 QR codes and store mode
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 98/98 (new `qr.test.ts`: typed-code normalisation incl. O/I/L look-alikes, label URL from any host vs unrelated QR codes, demo codes stable and unique, return path sanitiser blocks open redirects) |
+| E2E | `npm run test:e2e:prod` (twice) | 155 pass, 5 skipped by design. New `store-mode.spec.ts` on desktop + mobile: scan → product in store mode with canonical link unchanged; 307 + `no-store` + httpOnly 2-hour cookies; scan event read from the database (anonymous session id, no other column); mode persists while browsing; "Passer en ligne" keeps cart and favorites; `?mode=store` alone stays online; unknown / retired / malformed codes → fallback with search; renamed product keeps its label; withdrawn product → "plus active"; typed code = scan recorded `via: saisie`; camera: opens only this site's `/q/CODE`, refused permission, unrelated QR, stop during start, unsupported browser. Scanner fallback and store page added to the axe list |
+| Stress | `E2E_PROD=1 npx playwright test store-mode --repeat-each=3` | 66/66 |
+| Code review | `/code-review medium` | 2 findings, fixed with tests: camera came back on when stopped during start (mutation-checked: test fails without the guard), label of a withdrawn product said "code inconnu" |
+| Screenshots | MCP 390 / 768 / 1440, overflow measured at 360 / 768 / 1440 | banner one row on phones, store block under price and buttons, fallback alert, 0 overflow |
+
+**Design:** codes are 6 Crockford base32 characters (demo codes derived from the SKU so reseeds keep printed labels; admin codes will be random), mapped to the product id, resolved at scan time.
+`/q/CODE` returns a relative 307 (`no-store`), sets `bc_store` (store slug) and `bc_sid` (random UUID) for 2 hours, and records `QR_SCAN` with no IP, user agent or fingerprint.
+Store mode is read from the cookie in `<Suspense>` holes (banner, store block), so pages keep their static shell; `?mode=store` in a URL never enables it. It changes emphasis only: indicative zone marked "démo, non vérifié", one-tap comparisons with close in-stock models.
+The in-page camera uses `BarcodeDetector` when available (starts only on tap), otherwise explains the phone camera and typed-code alternatives.
+**Not done here:** real-phone test of a printed label (T11, needs HTTPS deploy); the "Demander un vendeur" demo queue (brief: optional) and the assistant action (T9). Real HTTP 404 for unknown product slugs (still 200 + noindex) moved to T11: it needs a cached slug list in `proxy.ts` and is unrelated to labels.
 

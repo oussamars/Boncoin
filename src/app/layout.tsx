@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { preconnect } from "react-dom";
 import { Bricolage_Grotesque } from "next/font/google";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { CompareTray } from "@/components/product/compare-tray";
+import { StoreBanner } from "@/components/store/store-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getCategories, getStore } from "@/lib/catalog/queries";
@@ -50,6 +52,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Aller au contenu
         </a>
         <SiteHeader categories={categories} />
+        <Suspense fallback={null}>
+          <StoreBanner />
+        </Suspense>
         <main id="contenu">{children}</main>
         <SiteFooter categories={categories} store={store} />
         <CompareTray />

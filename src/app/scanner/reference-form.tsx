@@ -10,7 +10,7 @@ export function ReferenceForm() {
   return (
     <form action={action} className="mt-4">
       <div className="flex flex-wrap gap-3">
-        <label htmlFor="ref" className="sr-only">Référence produit</label>
+        <label htmlFor="ref" className="sr-only">Référence ou code de l&apos;étiquette</label>
         <input
           id="ref"
           name="ref"

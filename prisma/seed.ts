@@ -9,6 +9,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { attributesSchema, ATTRIBUTE_SETS } from "../src/lib/catalog/attributes";
 import { demoIds } from "../src/lib/ids";
+import { demoQrCode, RETIRED_DEMO_LABEL } from "../src/lib/qr/demo-codes";
 import { categories } from "./seed-data/categories";
 import { collections } from "./seed-data/collections";
 import { products, type SeedProduct } from "./seed-data/products";
@@ -186,6 +187,17 @@ async function main() {
     productId.set(p.slug, created.id);
   }
 
+  // QR labels: one per product, plus a retired label that shows the "désactivée" fallback.
+  const labels: Prisma.QRCodeCreateManyInput[] = products.map((p) => {
+    const code = demoQrCode(p.sku);
+    return { id: demoIds.qr(code), code, productId: productId.get(p.slug)!, storeId: shop.id, label: `Étiquette ${p.sku}` };
+  });
+  const retired = products.find((p) => p.sku === RETIRED_DEMO_LABEL.sku)!;
+  const retiredCode = demoQrCode(retired.sku, RETIRED_DEMO_LABEL.label);
+  labels.push({ id: demoIds.qr(retiredCode), code: retiredCode, productId: productId.get(retired.slug)!, storeId: shop.id, label: `Ancienne étiquette ${retired.sku} (démo)`, active: false });
+  if (new Set(labels.map((l) => l.code)).size !== labels.length) throw new Error("Duplicate demo QR code");
+  await prisma.qRCode.createMany({ data: labels });
+
   // Relations: complementary (curated), similar and upgrade (same subcategory, by price proximity).
   const relations: Prisma.RelatedProductCreateManyInput[] = [];
   const bySub = new Map<string, SeedProduct[]>();
@@ -230,7 +242,7 @@ async function main() {
   const pro = products.filter((p) => diySubs.has(p.category)).length;
   console.log(
     `Seeded ${products.length} demo products (${pro} bricolage = ${Math.round((pro / products.length) * 100)} %), ` +
-      `${catId.size} categories, ${collections.length} collections, ${relations.length} relations, ` +
+      `${catId.size} categories, ${collections.length} collections, ${relations.length} relations, ${labels.length} QR labels, ` +
       `${withImages}/${products.length} products with photos.`,
   );
 }

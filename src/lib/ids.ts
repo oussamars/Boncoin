@@ -14,4 +14,5 @@ export const demoIds = {
   category: (slug: string) => `c_${slug}`,
   collection: (slug: string) => `col_${slug}`,
   store: (key: string) => `s_${key}`,
+  qr: (code: string) => `qr_${code.toLowerCase()}`,
 };

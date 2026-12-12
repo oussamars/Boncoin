@@ -268,7 +268,7 @@ export const prismaCatalog: CatalogRepository = {
 
   async getStore() {
     const s = await prisma.store.findFirst();
-    return s ? { name: s.name, address: s.address, city: s.city, phones: s.phones, verified: s.verified } : null;
+    return s ? { slug: s.slug, name: s.name, address: s.address, city: s.city, phones: s.phones, verified: s.verified } : null;
   },
 
   async listProductsByIds(ids) {

@@ -59,7 +59,7 @@ test("unknown search shows an empty state with rayons", async ({ page }) => {
 
 test("scanner reference lookup opens the product", async ({ page }) => {
   await page.goto("/scanner");
-  await page.getByLabel("Référence produit").fill("bc-0034");
+  await page.getByLabel("Référence ou code de l'étiquette").fill("bc-0034");
   await page.getByRole("button", { name: "Ouvrir la fiche" }).click();
   await expect(page).toHaveURL(/\/products\/refrigerateur-2-portes-450l-no-frost/);
 });

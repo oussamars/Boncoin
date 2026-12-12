@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { demoQrCode } from "../../src/lib/qr/demo-codes";
 
 const pages = [
   "/",
@@ -17,6 +18,8 @@ const pages = [
   "/cart",
   "/store",
   "/scanner",
+  "/scanner?etat=inconnu&code=ZZZZZZ",
+  `/q/${demoQrCode("BC-0034")}`,
   "/credits",
   "/page-inexistante",
 ];

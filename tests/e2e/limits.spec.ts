@@ -22,12 +22,12 @@ test.describe("rate limiting", () => {
 
 test("scanner explains an invalid reference inline", async ({ page }) => {
   await page.goto("/scanner");
-  await page.getByLabel("Référence produit").fill("BC 00/34");
+  await page.getByLabel("Référence ou code de l'étiquette").fill("BC 00/34");
   await page.getByRole("button", { name: "Ouvrir la fiche" }).click();
   // Next's route announcer is also role=alert: target the field's own message.
   await expect(page.locator("#ref-error")).toContainText("lettres, chiffres et tirets");
   // The typed reference stays in the field so it can be corrected.
-  await expect(page.getByLabel("Référence produit")).toHaveValue("BC 00/34");
+  await expect(page.getByLabel("Référence ou code de l'étiquette")).toHaveValue("BC 00/34");
   await expect(page).toHaveURL(/\/scanner$/);
 });
 

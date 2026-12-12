@@ -97,6 +97,7 @@ export interface CollectionData {
 }
 
 export interface StoreData {
+  slug: string;
   name: string;
   address: string;
   city: string;
