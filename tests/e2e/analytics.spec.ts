@@ -94,8 +94,10 @@ test.describe("dashboard", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Statistiques" })).toBeVisible();
     await expect(page.getByRole("link", { name: "7 jours" })).toHaveAttribute("aria-current", "page");
     const views = page.getByRole("listitem").filter({ hasText: "Fiches produit vues" });
-    await expect(views).toContainText(/\d+ sessions?/);
-    await expect(views).toContainText(/En ligne \d+ · En magasin \d+/);
+    // Counts use French grouping past 999 ("1 076", with a narrow no-break space).
+    const count = String.raw`\d{1,3}(?:[\s\u202f\u00a0]\d{3})*`;
+    await expect(views).toContainText(new RegExp(`${count} sessions?`));
+    await expect(views).toContainText(new RegExp(`En ligne ${count} · En magasin ${count}`));
     await expect(page.getByRole("table").first()).toContainText("Miroir soleil en rotin");
     await page.getByRole("link", { name: "24 heures" }).click();
     await expect(page).toHaveURL(/periode=24h/);

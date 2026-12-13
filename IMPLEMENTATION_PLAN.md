@@ -467,3 +467,32 @@ the catalogue, and pass `lang`/`dir` from the chosen locale.
   earlier (20:09 to 20:17) came from the deployment before the Redeploy: Vercel's log view mixes deployments by default.
 - **Still to report (guide part F):** the remaining real-phone checks.
 
+### 2026-12-13 · In-page QR scanner on iPhone Safari
+| Check | Command | Result |
+|---|---|---|
+| Lint / types / unit | `npm run lint`, `npm run typecheck`, `npm test` | 0 problems / pass / 150/150 |
+| E2E | `npm run test:e2e:prod` (twice) | 230 pass, 24 skipped by design, 0 server errors |
+| Scanner stress | `E2E_PROD=1 npx playwright test store-mode -g "camera scanner" --repeat-each=5` | 70/70 (×3 runs). One earlier run had 2 timeouts while the machine was saturated (page setup itself timed out). They did not recur. |
+| Lazy loading | production build, network log | jsQR (126 KB, 45 KB gzip) downloads only after "Scanner avec la caméra"; the scanner page loads a 3 KB module; the home page loads neither |
+| Code review | `/code-review medium` | 1 finding, fixed: hiding the page while the camera was starting cancelled the start silently. Now only a running camera is released, with a message (e2e test added) |
+
+**Root cause.** `qr-scanner.tsx` relied only on `BarcodeDetector`, which Safari does not implement. Without it, the page showed "Ce navigateur ne lit pas les QR codes
+dans la page" without ever opening the camera, so the owner's camera permission made no difference.
+
+**Fix.**
+- `qr-decoder.ts` uses native detection when the browser reads `qr_code`, and otherwise jsQR (`jsqr@1.4.0`: Apache-2.0, no dependencies, no install scripts,
+  checked before installing). jsQR is loaded on demand while the camera permission is asked.
+- Frames are downscaled to at most 640 px. The rear camera is requested as `ideal`.
+- The stream is always closed if decoding cannot start, and a running camera is released when the tab is hidden or the page is left.
+- Unchanged: `codeFromScan` validation, `/q/CODE` (scan statistics and store mode), the messages, the design and the manual reference field.
+
+**E2E.** In a browser without `BarcodeDetector`, a "camera" filming a real QR code (generated with `qrcode`) opens the right product in store mode, and an unrelated QR code is
+explained. A browser without any camera API gets the alternatives. The old test that required the "cannot read" message was replaced.
+
+**Not done.** WebKit engine run: the installed WebKit build (2388) does not match Playwright 1.66 (2405), and a download needs the owner's approval
+(`npx playwright install webkit`). The real iPhone test is the deciding check.
+
+**Also fixed (test only).** The analytics dashboard test assumed counts below 1000. It now accepts French grouping ("1 076").
+
+**Noted, not changed.** `npm audit` reports 3 high-severity findings in Prisma's CLI (`prisma` → `@prisma/config` → `effect`, a ReDoS). They predate this change, and the fix is a breaking Prisma upgrade.
+

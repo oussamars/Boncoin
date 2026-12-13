@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect as baseExpect, test, type Page } from "@playwright/test";
+import QRCode from "qrcode";
 import { demoQrCode, RETIRED_DEMO_LABEL } from "../../src/lib/qr/demo-codes";
 import { assistanceEventsFor, assistanceFor, productSlug, scansFor, setProductSlug, setProductStatus } from "./db";
 
@@ -189,10 +190,80 @@ test.describe("in-page camera scanner", () => {
     await expect(page.locator("video")).toBeHidden();
   });
 
-  test("falls back to the phone camera and typing when the browser cannot read QR codes", async ({ page }) => {
-    await page.addInitScript(`delete window.BarcodeDetector;`);
+  /** A "camera" filming a real printed QR code: a canvas stream showing the image, in a browser without BarcodeDetector (like Safari on iPhone). */
+  async function filmQr(page: Page, text: string) {
+    const image = await QRCode.toDataURL(text, { margin: 4, width: 360 });
+    await page.addInitScript(`
+      delete window.BarcodeDetector;
+      navigator.mediaDevices.getUserMedia = async () => {
+        const img = new Image();
+        img.src = ${JSON.stringify(image)};
+        await img.decode();
+        const c = document.createElement("canvas"); c.width = 640; c.height = 480;
+        const g = c.getContext("2d");
+        const draw = () => { g.fillStyle = "#fff"; g.fillRect(0, 0, 640, 480); g.drawImage(img, 140, 60); };
+        draw(); setInterval(draw, 100);
+        window.__lastStream = c.captureStream(10);
+        return window.__lastStream;
+      };
+    `);
+  }
+
+  test("without native QR detection (Safari on iPhone), the page still reads a real label and opens it in store mode", async ({ page, baseURL }) => {
+    await filmQr(page, `${baseURL}/q/${code}`);
     await page.goto("/scanner");
-    await expect(page.getByText("Ce navigateur ne lit pas les QR codes dans la page")).toBeVisible();
+    await hydrated(page, "Scanner avec la caméra");
+    await page.getByRole("button", { name: "Scanner avec la caméra" }).click();
+    await expect(page).toHaveURL(`/products/${FRIDGE.slug}?mode=store&qr=${code}`, { timeout: 15_000 });
+    await expect(banner(page)).toBeVisible();
+  });
+
+  test("without native QR detection, an unrelated QR code is explained, and stopping releases the camera", async ({ page }) => {
+    await filmQr(page, "WIFI:S:boutique;T:WPA;P:x;;");
+    await page.goto("/scanner");
+    await hydrated(page, "Scanner avec la caméra");
+    await page.getByRole("button", { name: "Scanner avec la caméra" }).click();
+    await expect(page.locator("#contenu").getByRole("status")).toContainText("n'est pas une étiquette Boncoin", { timeout: 15_000 });
+    await page.getByRole("button", { name: "Arrêter la caméra" }).click();
+    expect(await page.evaluate("window.__lastStream.getTracks().every((t) => t.readyState === 'ended')")).toBe(true);
+  });
+
+  test("leaving the page releases a running camera and says so; a camera still starting is not cut short", async ({ page }) => {
+    await page.addInitScript(`
+      window.BarcodeDetector = class {
+        static async getSupportedFormats() { return ["qr_code"]; }
+        async detect() { return []; }
+      };
+      navigator.mediaDevices.getUserMedia = async () => {
+        await new Promise((r) => setTimeout(r, 600));
+        const c = document.createElement("canvas"); c.width = 64; c.height = 64; c.getContext("2d").fillRect(0, 0, 64, 64);
+        window.__lastStream = c.captureStream(5);
+        return window.__lastStream;
+      };
+      window.__hide = () => {
+        Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+        document.dispatchEvent(new Event("visibilitychange"));
+        Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+      };
+    `);
+    await page.goto("/scanner");
+    await hydrated(page, "Scanner avec la caméra");
+    await page.getByRole("button", { name: "Scanner avec la caméra" }).click();
+    // Hidden while the camera is starting (permission prompt, app switch): the start goes on.
+    await page.evaluate("window.__hide()");
+    await expect(page.getByRole("button", { name: "Arrêter la caméra" })).toBeVisible();
+    await expect(page.locator("#contenu").getByRole("status")).toContainText("Visez le QR code");
+    // Hidden while scanning: the camera is released, and the page says how to resume.
+    await page.evaluate("window.__hide()");
+    await expect(page.locator("#contenu").getByRole("status")).toContainText("Caméra arrêtée en quittant la page");
+    expect(await page.evaluate("window.__lastStream.getTracks().every((t) => t.readyState === 'ended')")).toBe(true);
+    await expect(page.getByRole("button", { name: "Scanner avec la caméra" })).toBeVisible();
+  });
+
+  test("a browser without any camera API gets the phone camera and typing alternatives", async ({ page }) => {
+    await page.addInitScript(`delete window.BarcodeDetector; Object.defineProperty(navigator, "mediaDevices", { value: undefined });`);
+    await page.goto("/scanner");
+    await expect(page.getByText("Ce navigateur ne donne pas accès à la caméra")).toBeVisible();
     await expect(page.getByRole("button", { name: "Scanner avec la caméra" })).toHaveCount(0);
   });
 });

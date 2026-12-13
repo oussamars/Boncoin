@@ -3,26 +3,21 @@ import { Camera, CameraOff } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { codeFromScan, qrPath } from "@/lib/qr/code";
+import { createQrDecoder, type QrDecoder } from "./qr-decoder";
 
-/** Shape Detection API (Chrome on Android, macOS…); absent from Safari and Firefox at the time of writing. */
-interface Detector {
-  detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
-}
-interface DetectorClass {
-  new (options: { formats: string[] }): Detector;
-  getSupportedFormats(): Promise<string[]>;
-}
-const detectorClass = () => (globalThis as unknown as { BarcodeDetector?: DetectorClass }).BarcodeDetector;
-
-type Support = "yes" | "no-detector" | "insecure";
+/** Any browser with a camera API over https: QR decoding is native where available, jsQR elsewhere (Safari on iPhone). */
+type Support = "yes" | "no-camera" | "insecure";
 const noop = () => () => {};
 function readSupport(): Support {
   if (!window.isSecureContext) return "insecure";
-  return detectorClass() && typeof navigator.mediaDevices?.getUserMedia === "function" ? "yes" : "no-detector";
+  return typeof navigator.mediaDevices?.getUserMedia === "function" ? "yes" : "no-camera";
 }
 
+/** Time between two reads: the native detector is cheap; jsQR works on the main thread. */
+const INTERVAL = { native: 250, jsqr: 150 } as const;
+
 const UNSUPPORTED: Record<Exclude<Support, "yes">, string> = {
-  "no-detector": "Ce navigateur ne lit pas les QR codes dans la page. Utilisez l'appareil photo du téléphone, ou saisissez le code imprimé sous le QR code.",
+  "no-camera": "Ce navigateur ne donne pas accès à la caméra. Utilisez l'appareil photo du téléphone, ou saisissez le code imprimé sous le QR code.",
   insecure: "La caméra n'est disponible que sur une connexion sécurisée (https). Utilisez l'appareil photo du téléphone, ou saisissez le code.",
 };
 
@@ -33,6 +28,7 @@ export function QrScanner() {
   const [message, setMessage] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
+  const decoder = useRef<QrDecoder | null>(null);
   // Each start gets a number; stopping or leaving bumps it, so a camera that answers late is shut at once.
   const attempt = useRef(0);
 
@@ -43,18 +39,35 @@ export function QrScanner() {
   };
   useEffect(() => stop, []);
 
+  // Leaving the tab or the page releases the camera (on iPhone the camera indicator would otherwise stay on).
   useEffect(() => {
-    if (state !== "scanning") return;
-    const Detector = detectorClass()!;
-    const detector = new Detector({ formats: ["qr_code"] });
+    const release = () => {
+      // Only a running camera: a start in progress (permission prompt, quick app switch) must not be cut short.
+      if (!stream.current) return;
+      stop();
+      setState((s) => (s === "opening" ? s : "idle"));
+      setMessage("Caméra arrêtée en quittant la page : touchez « Scanner avec la caméra » pour reprendre.");
+    };
+    const onVisibility = () => document.visibilityState === "hidden" && release();
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", release);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", release);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (state !== "scanning" || !decoder.current) return;
+    const current = decoder.current;
     let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
     const tick = async () => {
       if (cancelled || !video.current) return;
       try {
-        const found = await detector.detect(video.current);
-        for (const f of found) {
-          const code = codeFromScan(f.rawValue);
+        const found = await current.decode(video.current);
+        for (const text of found) {
+          const code = codeFromScan(text);
           if (code) {
             cancelled = true;
             stop();
@@ -67,7 +80,7 @@ export function QrScanner() {
       } catch {
         // A frame that cannot be read yet (video still starting): try the next one.
       }
-      timer = setTimeout(tick, 250);
+      if (!cancelled) timer = setTimeout(tick, INTERVAL[current.kind]);
     };
     tick();
     return () => {
@@ -82,14 +95,16 @@ export function QrScanner() {
     setMessage(null);
     setState("starting");
     try {
-      const formats = await detectorClass()!.getSupportedFormats();
-      if (cancelled()) return;
-      if (!formats.includes("qr_code")) {
-        setState("idle");
-        setMessage(UNSUPPORTED["no-detector"]);
-        return;
+      // The decoder (jsQR is downloaded if needed) loads while the camera permission is asked.
+      const loading = createQrDecoder();
+      loading.catch(() => {}); // handled below, after the camera answer
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      try {
+        decoder.current = await loading;
+      } catch (err) {
+        s.getTracks().forEach((t) => t.stop()); // never leave the camera on without a decoder
+        throw err;
       }
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
       if (cancelled() || !video.current) {
         s.getTracks().forEach((t) => t.stop());
         return;
