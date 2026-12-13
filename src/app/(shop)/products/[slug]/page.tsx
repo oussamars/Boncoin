@@ -8,7 +8,7 @@ import { Gallery } from "@/components/product/gallery";
 import { ProductCard } from "@/components/product/product-card";
 import { CompareButton } from "@/components/product/compare-button";
 import { PurchasePanel } from "@/components/product/purchase-panel";
-import { AssistantPanel } from "@/components/assistant/assistant-panel";
+import { AssistantSection } from "@/components/assistant/assistant-section";
 import { PRODUCT_PROMPTS } from "@/lib/assistant/understand";
 import { TrackOnView } from "@/components/product/track-on-view";
 import { ShareButton } from "@/components/product/share-button";
@@ -145,7 +145,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
         </div>
 
         <div className="mt-14 lg:mt-20">
-          <AssistantPanel
+          <AssistantSection
             title="Une question sur ce produit ?"
             intro="Taille adaptée à votre foyer, modèle moins cher, accessoires, termes techniques : les réponses viennent de la fiche et du catalogue."
             prompts={PRODUCT_PROMPTS}

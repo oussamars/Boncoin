@@ -228,7 +228,7 @@ async function searchAnswer(input: DemoInput, intent: string): Promise<Assistant
   const available = found.hits.map((h) => h.product).filter(inStock);
   const hits = (cheapest ? available.sort((a, b) => a.priceMinor - b.priceMinor) : available).slice(0, 3);
   if (!hits.length)
-    return answer("search", [UNSUPPORTED, "Essayez l'une des questions proposées, ou cherchez directement dans le catalogue."], {
+    return answer("search", ["Je n'ai trouvé aucun produit disponible qui corresponde dans le catalogue de démonstration.", "Essayez une autre formulation, l'une des questions proposées, ou la recherche du catalogue."], {
       followUps: input.product ? [...PRODUCT_PROMPTS] : [],
       searchQuery: input.question,
     });

@@ -22,5 +22,7 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: !prod,
     timeout: prod ? 300_000 : 120_000,
+    // Deterministic, free answers in tests; live Gemini tests opt in with ASSISTANT_MODE=ia (see assistant-ia.spec.ts).
+    env: { ASSISTANT_MODE: process.env.ASSISTANT_MODE ?? "demo" },
   },
 });

@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/container";
 import { getCategories } from "@/lib/catalog/queries";
 import { priceLabel } from "@/lib/search/parse";
 import { searchCatalog } from "@/lib/search/server";
-import { AssistantPanel } from "@/components/assistant/assistant-panel";
+import { AssistantSection } from "@/components/assistant/assistant-section";
 import { SEARCH_PROMPTS } from "@/lib/assistant/understand";
 
 export const metadata: Metadata = { title: "Recherche", robots: { index: false } };
@@ -69,7 +69,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
         <>
           <FilteredResults pool={hits.map((h) => h.doc)} params={params} sort={parseSort(params.tri)} basePath="/search" search />
           <div className="mt-14">
-            <AssistantPanel
+            <AssistantSection
               key={q}
               title="Besoin d'aide pour choisir ?"
               intro={`Posez une question sur les résultats pour « ${q} » : les réponses viennent du catalogue.`}

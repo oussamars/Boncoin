@@ -78,7 +78,7 @@ an evidence-log entry, and a commit block for the user.
 | T6 | Admin: server sessions (scrypt), product edit with `updateTag`, QR admin (generate, remap, deactivate, PNG/SVG, labels) | unauthorised writes rejected; one edit shows in both modes | ☑ 2026-12-12 |
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☑ 2026-12-12 |
 | T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☑ 2026-12-12 |
-| T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ◐ T9a (demo mode) ☑ 2026-12-12 · T9b (Gemini) ☐ |
+| T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☑ T9a demo mode 2026-12-12 · T9b Gemini 2026-12-13 |
 | T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☐ |
 | T11 | Vercel + Neon deploy, printed QR on a real phone, Lighthouse/a11y pass, FR/AR dictionary + RTL check, README, presentation script | brief definition of done on the HTTPS preview | ☐ |
 
@@ -276,4 +276,20 @@ search fallback) and rendered as text. Household sizing is an indicative rule of
 such. The panel says "Mode démo … sans intelligence artificielle"; the conversation is kept in the page only, questions are not stored.
 **Known limits:** answers are in French (Arabic questions get a note); questions outside the recognised intents fall back to a catalogue
 search. Next: T9b, a Gemini adapter using the same tools, with this mode as fallback.
+
+### 2026-12-13 · T9b Assistant: Gemini adapter (ADR-004)
+| Check | Command | Result |
+|---|---|---|
+| Lint / types | `npm run lint`, `npm run typecheck` | 0 problems / pass |
+| Unit | `npm test` | 138/138 (new `assistant-gemini.test.ts` with a scripted fake Gemini: tool loop, thought signatures sent back unchanged, cards only from tool results, invented / planted / spec-derived amounts refused, amounts in DH, Dhs, MAD before the number, Arabic-Indic digits and درهم, budget only when stated in words, 503 retried once and 429 not, every parallel call answered, endless loops stopped with the last request limited to `reply`, tool input validation) |
+| E2E | `npm run test:e2e:prod` (twice) | 208 pass, 20 skipped by design (incl. the opt-in live Gemini spec), 0 server errors. Runs in demo mode (`ASSISTANT_MODE=demo` set by the Playwright web server). The demo specs skip with a message if a reused server answers with Gemini |
+| Live Gemini | `ASSISTANT_MODE=ia E2E_PROD=1 npx playwright test assistant-ia --project=desktop` | 4/4: panel label and disclosure; family of 5, prompt injection and a budget search, each grounded (or a correct labelled fallback); every card is an active product |
+| Manual live questions | dev server, spaced to respect the free quota | French, Darija and Arabic answered from the catalogue (prices, No Frost, colours and 38 dB checked against the database); warranty and delivery reported as "non renseignés"; "perceuse < 1000 dh" → none, nearest real model 1 090 DH. Observed: free-tier 429 / 503 → demo fallback with a note |
+| Stress | `E2E_PROD=1 npx playwright test browse --repeat-each=5 --project=mobile` | 20/20 (a single earlier failure of the category sheet test did not reproduce) |
+| Code review | `/code-review medium` | 5 findings, all fixed: mode label baked at build time (now read at request time under Suspense), the amount check could be beaten by numbers in the question or in specs (now price fields and stated budgets only), amounts in other spellings missed, no IA-specific rate limit (8/min per address, 30/min per server, then demo), extra parallel calls left without a response |
+| Screenshots | scripted, 360/390/768/1440 (IA mode) | "Assistant IA" tag, Gemini disclosure, Darija answer with a real product card; 0 overflow |
+
+**Findings during live tests:** `mode: "NONE"` (plain text without tools) made Gemini invent a market overview
+naming real retailers, so it is never used: every turn is a tool call. Forcing `reply` while the model still wants to search
+can produce an empty `MAX_TOKENS` answer, so it is applied only to the last allowed request, and the fallback covers it.
 

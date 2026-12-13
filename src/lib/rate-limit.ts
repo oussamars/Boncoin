@@ -28,6 +28,10 @@ export const RATE_RULES = {
   events: { limit: 600, windowMs: 60_000 },
   // Assistant questions: people type, so a shop's shared address stays well below this.
   assistant: { limit: 120, windowMs: 60_000 },
+  // Gemini answers (each one can make several API calls): per address, and for the whole server. Past either,
+  // the question is answered in demo mode rather than refused.
+  assistantIa: { limit: 8, windowMs: 60_000 },
+  assistantIaGlobal: { limit: 30, windowMs: 60_000 },
   // Demo orders: a few per person; a shop's shared address stays well below this.
   checkout: { limit: 30, windowMs: 60_000 },
   // Password guessing: a handful of tries per minute and address.
@@ -76,6 +80,11 @@ export function clientKey(headers: Headers): string {
 
 export function limitRequest(bucket: RateBucket, headers: Headers) {
   return checkRate(bucket, clientKey(headers), RATE_RULES[bucket]);
+}
+
+/** One shared window for the whole server (e.g. a cap on calls to a paid API). */
+export function limitGlobal(bucket: RateBucket) {
+  return checkRate(bucket, "server", RATE_RULES[bucket]);
 }
 
 export function tooManyRequests(retryAfterSeconds: number) {

@@ -133,6 +133,11 @@ export function parseQuery(raw: string): ParsedQuery {
 }
 
 /** Customer-facing labels for parsed price filters. */
+/** The text states a budget with words ("moins de 6000", "entre 3000 et 5000"), not only an amount ("100 dh"). */
+export function statesBudget(raw: string): boolean {
+  return new RegExp(String.raw` (?:${BUDGET_MAX}|${BUDGET_MIN}|entre|بين) `).test(` ${prepare(raw)} `);
+}
+
 export function priceLabel(p: Pick<ParsedQuery, "minPriceMinor" | "maxPriceMinor">): string | null {
   const dh = (m: number) => `${fmt(m / 100)} DH`;
   if (p.minPriceMinor !== null && p.maxPriceMinor !== null) return `Prix : ${dh(p.minPriceMinor)} à ${dh(p.maxPriceMinor)}`;

@@ -25,6 +25,7 @@ export function AssistantPanel({
   productId,
   query,
   filtered,
+  ai = false,
 }: {
   title: string;
   intro: string;
@@ -33,6 +34,8 @@ export function AssistantPanel({
   query?: string;
   /** The search page shows filtered results (the assistant says it does not apply the filters). */
   filtered?: boolean;
+  /** Answers come from Gemini (with the demo mode as fallback). */
+  ai?: boolean;
 }) {
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [text, setText] = useState("");
@@ -70,7 +73,7 @@ export function AssistantPanel({
         <h2 id={`${inputId}-title`} className="type-h3">
           {title}
         </h2>
-        {(!mode || (mode.state === "done" && mode.answer.mode === "demo")) && <Tag tone="demo">Mode démo</Tag>}
+        {(mode?.state === "done" ? mode.answer.mode === "ia" : ai) ? <Tag tone="new">Assistant IA</Tag> : <Tag tone="demo">Mode démo</Tag>}
       </div>
       <p className="mt-1 max-w-2xl text-[0.9375rem] text-muted">{intro}</p>
 
@@ -78,7 +81,7 @@ export function AssistantPanel({
         <ol aria-live="polite" className="mt-5 space-y-5">
           {exchanges.map((e) => (
             <li key={e.id}>
-              <p className="ml-auto w-fit max-w-[85%] rounded-(--radius-control) bg-sand px-4 py-2.5 text-[0.9375rem]">
+              <p dir="auto" className="ml-auto w-fit max-w-[85%] rounded-(--radius-control) bg-sand px-4 py-2.5 text-[0.9375rem]">
                 <span className="sr-only">Votre question : </span>
                 {e.question}
               </p>
@@ -138,8 +141,9 @@ export function AssistantPanel({
         </button>
       </form>
       <p className="mt-3 text-sm text-muted">
-        Mode démo : réponses construites par règles à partir de la fiche et du catalogue de démonstration, sans intelligence artificielle. Les questions ne sont
-        pas enregistrées.
+        {ai
+          ? "Réponses rédigées par Gemini (Google) avec les données du catalogue de démonstration : elles peuvent comporter des erreurs, vérifiez la fiche. Votre question est envoyée à Google pour y répondre ; elle n'est pas enregistrée ici. Si l'IA ne répond pas de façon fiable, le mode démo prend le relais."
+          : "Mode démo : réponses construites par règles à partir de la fiche et du catalogue de démonstration, sans intelligence artificielle. Les questions ne sont pas enregistrées."}
       </p>
     </section>
   );
@@ -149,7 +153,7 @@ function Answer({ answer }: { answer: AssistantAnswer }) {
   return (
     <>
       {answer.paragraphs.map((p, i) => (
-        <p key={i} className={i ? "mt-2" : undefined}>
+        <p key={i} dir="auto" className={i ? "mt-2" : undefined}>
           {p}
         </p>
       ))}

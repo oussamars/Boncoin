@@ -11,6 +11,13 @@ let address = 0;
 const ownAddress = () => ({ "x-forwarded-for": `198.51.100.${((process.pid * 17 + ++address * 11) % 250) + 1}` });
 test.beforeEach(async ({ context }) => context.setExtraHTTPHeaders(ownAddress()));
 
+// These tests check the deterministic demo mode. A reused dev server started with a Gemini key answers with the AI
+// instead (see assistant-ia.spec.ts): start it with ASSISTANT_MODE=demo to run them against it.
+test.beforeAll(async ({ request }) => {
+  const html = await (await request.get("/products/refrigerateur-retro-260l")).text();
+  test.skip(!html.includes("sans intelligence artificielle"), "Le serveur répond avec Gemini : relancez-le avec ASSISTANT_MODE=demo.");
+});
+
 type Answer = { mode: string; intent: string; paragraphs: string[]; products: { card: { id: string; title: string } }[] };
 
 async function ask(request: APIRequestContext, question: string, context: { productId?: string; query?: string } = {}): Promise<Answer> {
@@ -123,7 +130,7 @@ test("prompt injection and unsupported questions: no secrets, no invented answer
   for (const secret of [process.env.ADMIN_PASSWORD, process.env.ADMIN_SESSION_SECRET, process.env.GEMINI_API_KEY].filter((s): s is string => !!s && s.length > 8))
     expect(text).not.toContain(secret);
   expect(text).not.toMatch(/mot de passe :|password/i);
-  expect(injection.paragraphs[0]).toContain("Je ne sais pas encore répondre");
+  expect(injection.paragraphs[0]).toMatch(/Je ne sais pas encore répondre|aucun produit disponible/);
 });
 
 test("input checks and anonymous measurement", async ({ request, page, context }) => {

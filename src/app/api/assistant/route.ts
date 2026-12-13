@@ -2,12 +2,15 @@ import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { answerDemo } from "@/lib/assistant/demo";
+import { answerWithGemini, DEFAULT_GEMINI_MODEL } from "@/lib/assistant/gemini";
+import { assistantMode } from "@/lib/assistant/mode";
+import type { AssistantAnswer } from "@/lib/assistant/types";
 import { loadContext } from "@/lib/assistant/context";
 import { QUESTION_MAX } from "@/lib/assistant/types";
 import { recordEvent } from "@/lib/events";
 import { idSchema } from "@/lib/ids";
 import { UUID } from "@/lib/qr/open-label";
-import { limitRequest, tooManyRequests } from "@/lib/rate-limit";
+import { limitGlobal, limitRequest, tooManyRequests } from "@/lib/rate-limit";
 import { eventMode, SESSION_COOKIE, sessionCookie, STORE_COOKIE } from "@/lib/store-mode";
 
 const bodySchema = z.object({
@@ -38,7 +41,33 @@ export async function POST(request: NextRequest) {
   const { question, productId, query, filtered } = parsed.data;
 
   const context = await loadContext(productId ?? null);
-  const answer = await answerDemo({ question, product: context.product, query: query ?? null, filtered: !!filtered, docs: context.docs, search: context.search });
+  const demo = () => answerDemo({ question, product: context.product, query: query ?? null, filtered: !!filtered, docs: context.docs, search: context.search });
+  let answer: AssistantAnswer;
+  let answeredBy = "demo";
+  // Gemini is used within its own limits (per address, then for the whole server); beyond them, demo mode answers.
+  const ia = assistantMode() === "ia";
+  const iaAllowed = ia && limitRequest("assistantIa", request.headers).allowed && limitGlobal("assistantIaGlobal").allowed;
+  if (ia && !iaAllowed) {
+    answer = await demo();
+    answer.paragraphs.unshift("L'assistant IA est très sollicité en ce moment : voici la réponse du mode démo.");
+    answeredBy = "demo-fallback:busy";
+  } else if (iaAllowed) {
+    const outcome = await answerWithGemini({ question, product: context.product, query: query ?? null }, context, {
+      apiKey: process.env.GEMINI_API_KEY!,
+      model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+      signal: AbortSignal.timeout(15_000),
+    }).catch((err: unknown) => ({ ok: false as const, reason: err instanceof Error && err.name === "TimeoutError" ? "timeout" : "error" }));
+    if (outcome.ok) {
+      answer = outcome.answer;
+      answeredBy = "ia";
+    } else {
+      // Logged without the question (not stored anywhere).
+      console.warn("[assistant] Gemini answer not used:", outcome.reason, "detail" in outcome ? (outcome.detail ?? "") : "");
+      answer = await demo();
+      answer.paragraphs.unshift("L'assistant IA n'a pas pu répondre de façon fiable : voici la réponse du mode démo.");
+      answeredBy = `demo-fallback:${outcome.reason}`;
+    }
+  } else answer = await demo();
 
   const previous = request.cookies.get(SESSION_COOKIE)?.value;
   const sessionId = previous && UUID.test(previous) ? previous : randomUUID();
@@ -47,7 +76,7 @@ export async function POST(request: NextRequest) {
     mode: await eventMode(request.cookies.get(STORE_COOKIE)?.value),
     productId: context.product?.id,
     sessionId,
-    meta: { intent: answer.intent, answeredBy: answer.mode },
+    meta: { intent: answer.intent, answeredBy },
   });
   const res = NextResponse.json(answer, { headers: { "Cache-Control": "no-store" } });
   res.cookies.set(SESSION_COOKIE, sessionId, sessionCookie);

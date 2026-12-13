@@ -7,5 +7,5 @@ export async function loadContext(productId: string | null) {
   const { docs } = await getSearchDocuments();
   const slug = productId ? docs.find((d) => d.card.id === productId)?.card.slug : undefined;
   const product = slug ? await getProduct(slug) : null;
-  return { docs, product, search: (q: string, limit: number) => searchCatalog(q, limit) };
+  return { docs, product, search: (q: string, limit: number) => searchCatalog(q, limit), productBySlug: getProduct };
 }
