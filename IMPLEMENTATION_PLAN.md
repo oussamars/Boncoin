@@ -458,3 +458,12 @@ the catalogue, and pass `lang`/`dir` from the chosen locale.
 **Added:** `/admin/diagnostic`, which shows the assistant's mode, whether the key is present, `ASSISTANT_MODE`, the model, a "Tester Gemini" button, the Vercel environment, commit and region, the database
 `sslmode` and the label address. No secret is displayed; the page's HTML is checked for that in e2e.
 
+**Production verification (2026-12-13, owner, via `/admin/diagnostic` on commit `ac7b3ee`, `production`, region `fra1`):**
+- **Assistant:** after a Redeploy, the key is read. Mode "Assistant IA (Gemini)", model `gemini-3.5-flash-lite`, and "Tester Gemini" gives HTTP 200 (437 ms,
+  then 3298 ms: Google's latency varies). This confirms the diagnosis: the earlier deployment did not have the key at runtime.
+- **Database:** `DATABASE_URL` was changed to `sslmode=verify-full` and redeployed. The diagnostic now shows "verify-full : Certificat et nom du serveur vérifiés".
+- **Labels:** the public address is correct. Owner tests earlier: a QR label scanned on a real phone opens the right product in store mode.
+- **SSL warning gone:** with the Vercel logs filtered on the latest deployment, there is no "SECURITY WARNING" after browsing several pages. The lines seen
+  earlier (20:09 to 20:17) came from the deployment before the Redeploy: Vercel's log view mixes deployments by default.
+- **Still to report (guide part F):** the remaining real-phone checks.
+
