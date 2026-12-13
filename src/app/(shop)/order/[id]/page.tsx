@@ -52,7 +52,7 @@ async function Order({ params }: { params: PageProps<"/order/[id]">["params"] })
         <p className="mt-3 text-[1.0625rem]">
           Merci {order.customerName}. Référence : <strong className="font-mono tracking-wider">{order.reference}</strong>
         </p>
-        <p className="mt-4 max-w-2xl rounded-(--radius-control) border-l-4 border-yellow bg-white px-4 py-3 text-[0.9375rem]">
+        <p className="mt-4 max-w-2xl rounded-(--radius-control) border-s-4 border-yellow bg-white px-4 py-3 text-[0.9375rem]">
           Cette commande est fictive : aucun paiement n&apos;a été pris, rien ne sera préparé ni livré, et aucun SMS ni e-mail n&apos;est envoyé. Le stock
           de démonstration a été mis à jour.
         </p>

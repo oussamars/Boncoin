@@ -31,7 +31,7 @@ export function FilterDrawer({ count, activeCount, clearHref, ...panel }: Omit<F
         onClick={(e) => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="m-0 mt-auto flex max-h-[90dvh] w-full max-w-none flex-col overscroll-contain rounded-t-[10px] bg-paper p-0 text-ink shadow-pop backdrop:bg-ink/40 not-open:hidden open:animate-[sheet-in_200ms_var(--ease-out-soft)] md:mr-0 md:ml-auto md:h-dvh md:max-h-none md:w-[26rem] md:rounded-none"
+        className="m-0 mt-auto flex max-h-[90dvh] w-full max-w-none flex-col overscroll-contain rounded-t-[10px] bg-paper p-0 text-ink shadow-pop backdrop:bg-ink/40 not-open:hidden open:animate-[sheet-in_200ms_var(--ease-out-soft)] md:me-0 md:ms-auto md:h-dvh md:max-h-none md:w-[26rem] md:rounded-none"
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 id="filter-drawer-title" className="type-h3">
@@ -51,7 +51,7 @@ export function FilterDrawer({ count, activeCount, clearHref, ...panel }: Omit<F
               Tout effacer
             </Link>
           )}
-          <button type="button" onClick={close} className={buttonClass("primary", "md", "ml-auto flex-1")}>
+          <button type="button" onClick={close} className={buttonClass("primary", "md", "ms-auto flex-1")}>
             {count === 0 ? "Aucun produit" : `Voir ${count > 1 ? `les ${count} produits` : "le produit"}`}
           </button>
         </div>

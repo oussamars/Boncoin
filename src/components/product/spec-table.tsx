@@ -8,7 +8,7 @@ export function SpecTable({ specs, sku }: { specs: SpecRow[]; sku: string }) {
         <div key={s.key} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3 text-[0.9375rem]">
           <dt className="text-muted">{s.label}</dt>
           <dd>
-            {s.value ?? <span className="text-muted italic">Non communiqué</span>}
+            {s.value === null || s.value === undefined ? <span className="text-muted italic">Non communiqué</span> : <bdi>{s.value}</bdi>}
             {s.help && s.value && <p className="mt-1 text-sm text-muted">{s.help}</p>}
           </dd>
         </div>

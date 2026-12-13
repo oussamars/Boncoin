@@ -34,7 +34,7 @@ export function CategorySheet({ categories }: { categories: NavCategory[] }) {
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-[1.0625rem] font-semibold [&::-webkit-details-marker]:hidden">
                 <span>
                   {c.name}
-                  {c.isPro && <span className="ml-2 text-sm font-normal text-muted">particuliers et pros</span>}
+                  {c.isPro && <span className="ms-2 text-sm font-normal text-muted">particuliers et pros</span>}
                 </span>
                 <ChevronDown aria-hidden size={20} className="text-muted transition-transform group-open:rotate-180" />
               </summary>

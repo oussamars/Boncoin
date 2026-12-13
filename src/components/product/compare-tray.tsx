@@ -16,7 +16,7 @@ export function CompareTray() {
       <div aria-hidden className="h-20" />
       <aside
         aria-label="Comparateur"
-        className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-(--radius-frame) border border-line bg-white py-2 pr-2 pl-4 shadow-pop lg:inset-x-auto lg:right-6 lg:bottom-6 lg:min-w-[22rem]"
+        className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-(--radius-frame) border border-line bg-white py-2 pe-2 ps-4 shadow-pop lg:inset-x-auto lg:end-6 lg:bottom-6 lg:min-w-[22rem]"
       >
         <GitCompareArrows aria-hidden size={20} className="shrink-0 text-navy" />
         <p className="flex-1 text-[0.9375rem] font-medium">

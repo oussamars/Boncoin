@@ -25,7 +25,7 @@ export default async function CreditsPage() {
         Elles montrent des types de produits, pas les articles réels du magasin.
       </p>
       <div className="relative mt-8 overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left text-[0.9375rem]">
+        <table className="w-full min-w-[560px] text-start text-[0.9375rem]">
           <thead className="border-b border-line text-muted">
             <tr><th scope="col" className="py-2 font-medium">Utilisée pour</th><th scope="col" className="py-2 font-medium">Photographe</th><th scope="col" className="py-2 font-medium">Source</th></tr>
           </thead>

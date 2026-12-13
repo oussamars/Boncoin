@@ -17,17 +17,18 @@ export function Price({ priceMinor, maxPriceMinor, compareAtMinor, size = "card"
   return (
     <div className={cx("flex flex-wrap items-baseline gap-x-2 gap-y-1", className)}>
       {fromPrice && <span className={cx("text-muted", big ? "text-base" : "text-sm")}>À partir de</span>}
-      <span className={cx("type-price whitespace-nowrap", big ? "text-[2.25rem] leading-none" : "text-[1.25rem] leading-none")}>
+      {/* dir="ltr" isolates each amount: in an Arabic (right-to-left) page, "8 990 DH" must not be reordered. */}
+      <span dir="ltr" className={cx("type-price whitespace-nowrap", big ? "text-[2.25rem] leading-none" : "text-[1.25rem] leading-none")}>
         {formatAmount(priceMinor)}
-        <span className={cx("ml-1 font-semibold", big ? "text-lg" : "text-sm")}>DH</span>
+        <span className={cx("ms-1 font-semibold", big ? "text-lg" : "text-sm")}>DH</span>
       </span>
       {discount !== null && compareAtMinor && (
         <>
-          <span className={cx("text-muted line-through tabular-nums", big ? "text-base" : "text-sm")}>
+          <span dir="ltr" className={cx("text-muted line-through tabular-nums", big ? "text-base" : "text-sm")}>
             <span className="sr-only">Prix avant réduction : </span>
             {formatAmount(compareAtMinor)} DH
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-(--radius-tag) bg-yellow px-1.5 py-0.5 text-[0.8125rem] font-bold text-ink">
+          <span dir="ltr" className="inline-flex items-center gap-1.5 rounded-(--radius-tag) bg-yellow px-1.5 py-0.5 text-[0.8125rem] font-bold text-ink">
             −{discount}&nbsp;%
           </span>
         </>

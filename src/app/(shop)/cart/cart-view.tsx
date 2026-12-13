@@ -113,7 +113,7 @@ function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
                   }} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
                   <Trash2 aria-hidden size={16} /> Retirer
                 </button>
-                <p className={cx("type-price ml-auto text-lg transition-opacity", stale && "opacity-50")}>{formatPrice(l.lineTotalMinor)}</p>
+                <p className={cx("type-price ms-auto text-lg transition-opacity", stale && "opacity-50")}>{formatPrice(l.lineTotalMinor)}</p>
               </div>
             </div>
           </li>

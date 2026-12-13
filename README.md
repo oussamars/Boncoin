@@ -79,7 +79,11 @@ Le journal des preuves (commandes lancées, résultats, revues) est dans `IMPLEM
 - **Assistant IA** : sur le quota gratuit de Gemini, Google peut limiter les appels (l'assistant repasse alors en mode démo)
   et utiliser les questions pour améliorer ses produits. Une clé payante évite les deux.
 - **Photos** : 10 produits sur 80 n'ont pas de photo (aucune photo libre du bon type, sans marque visible).
-- **Arabe** : les questions en arabe sont comprises. L'interface est en français, et la mise en page RTL reste à préparer.
+- **Arabe** : préparé, pas encore activé. Les questions en arabe sont comprises par l'assistant. Le cadre du site (en-tête, menus,
+  bandeaux) a un dictionnaire français/arabe (`src/lib/i18n/`, traduction à faire relire par un locuteur natif). La mise en page
+  utilise des propriétés logiques (start/end) et se retourne sans défaut en `dir="rtl"`, ce que vérifie `tests/e2e/rtl.spec.ts`.
+  Pour activer l'arabe, il restera à choisir la langue par URL (`/ar/…`) ou par réglage, à traduire les pages et les fiches, puis à
+  passer `lang`/`dir` selon la langue.
 - **Espaces typographiques** : une partie des espaces avant « : ? ! » ne sont pas encore insécables.
 - Hors périmètre de la démo : paiement réel, livraison, ERP/POS, fidélité, positionnement en magasin, applications natives.
 

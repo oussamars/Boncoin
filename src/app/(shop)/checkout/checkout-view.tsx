@@ -117,7 +117,7 @@ export function CheckoutView({ store }: { store: { name: string; address: string
             </div>
             <div className="flex justify-between gap-4 text-muted">
               <dt>Livraison</dt>
-              <dd className="text-right">{delivery ? "Frais à confirmer" : "Retrait : sans frais"}</dd>
+              <dd className="text-end">{delivery ? "Frais à confirmer" : "Retrait : sans frais"}</dd>
             </div>
             <div className="flex justify-between text-lg font-bold">
               <dt>Total articles</dt>

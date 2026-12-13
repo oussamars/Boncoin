@@ -27,7 +27,7 @@ export function SortSelect({ value, className }: { value: SortKey; className?: s
           const qs = next.toString();
           startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
         }}
-        className="h-11 min-w-0 flex-1 cursor-pointer rounded-(--radius-control) border border-line bg-white text-ink pr-6 pl-2 text-base sm:pr-8 sm:pl-3 font-medium hover:border-ink"
+        className="h-11 min-w-0 flex-1 cursor-pointer rounded-(--radius-control) border border-line bg-white text-ink pe-6 ps-2 text-base sm:pe-8 sm:ps-3 font-medium hover:border-ink"
       >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>

@@ -119,7 +119,7 @@ export function ProductForm({ product }: { product: AdminProduct }) {
                   defaultValue={state.values?.[`stock:${variant.id}`] ?? String(variant.stock)}
                   aria-invalid={!!err}
                   aria-describedby={err ? `${id}-error` : undefined}
-                  className="h-11 w-24 rounded-(--radius-control) border border-line bg-white px-3 text-right text-base tabular-nums focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-navy aria-invalid:border-danger"
+                  className="h-11 w-24 rounded-(--radius-control) border border-line bg-white px-3 text-end text-base tabular-nums focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-navy aria-invalid:border-danger"
                 />
                 {err && (
                   <p id={`${id}-error`} className="w-full text-sm text-danger">

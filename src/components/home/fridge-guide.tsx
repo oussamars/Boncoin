@@ -16,13 +16,13 @@ export function FridgeGuide({ fridges }: { fridges: ProductDetailData[] }) {
   ];
   return (
     <div className="relative -mx-4 overflow-x-auto px-4 no-scrollbar sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
-      <table className="w-full min-w-[640px] border-collapse text-left">
+      <table className="w-full min-w-[640px] border-collapse text-start">
         <caption className="sr-only">Comparatif des réfrigérateurs du catalogue de démonstration</caption>
         <thead>
           <tr>
-            <th scope="col" className="sticky left-0 z-10 w-[18%] bg-paper pb-4 pr-2 align-bottom text-sm font-medium text-muted">Capacité</th>
+            <th scope="col" className="sticky start-0 z-10 w-[18%] bg-paper pb-4 pe-2 align-bottom text-sm font-medium text-muted">Capacité</th>
             {fridges.map((p) => (
-              <th key={p.id} scope="col" className="w-[20.5%] px-2 pb-4 align-top font-normal first-of-type:pl-0">
+              <th key={p.id} scope="col" className="w-[20.5%] px-2 pb-4 align-top font-normal first-of-type:ps-0">
                 <Link href={`/products/${p.slug}`} className="group block">
                   <Frame image={p.image} label={p.title} ratio="4/5" sizes="200px" className="mb-3" />
                   <span className="type-price block text-[2rem] leading-none text-navy">{String(p.attributes.capacityL)}&nbsp;L</span>
@@ -35,14 +35,16 @@ export function FridgeGuide({ fridges }: { fridges: ProductDetailData[] }) {
         <tbody className="text-[0.9375rem]">
           {rows.map((r) => (
             <tr key={r.label} className="border-t border-line">
-              <th scope="row" className="sticky left-0 z-10 bg-paper py-3 pr-2 font-medium text-muted">{r.label}</th>
+              <th scope="row" className="sticky start-0 z-10 bg-paper py-3 pe-2 font-medium text-muted">{r.label}</th>
               {fridges.map((p) => (
-                <td key={p.id} className="px-2 py-3">{r.value(p)}</td>
+                <td key={p.id} className="px-2 py-3">
+                  <bdi>{r.value(p)}</bdi>
+                </td>
               ))}
             </tr>
           ))}
           <tr className="border-t border-line">
-            <th scope="row" className="sticky left-0 z-10 bg-paper py-4 pr-2 font-medium text-muted">Prix</th>
+            <th scope="row" className="sticky start-0 z-10 bg-paper py-4 pe-2 font-medium text-muted">Prix</th>
             {fridges.map((p) => (
               <td key={p.id} className="px-2 py-4 align-top">
                 <Price priceMinor={p.priceMinor} maxPriceMinor={p.maxPriceMinor} compareAtMinor={p.compareAtMinor} />

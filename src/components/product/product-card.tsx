@@ -30,11 +30,11 @@ export function ProductCard({ product, sizes = "(min-width: 1200px) 22vw, (min-w
             imgClassName="transition-transform duration-500 ease-(--ease-out-soft) group-hover:scale-[1.03] motion-reduce:transition-none"
           />
         </Link>
-        <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-1">
+        <div className="pointer-events-none absolute top-2 start-2 flex flex-col items-start gap-1">
           {product.isNew && <Tag tone="new">Nouveau</Tag>}
           {discounted && <Tag tone="promo">Promo</Tag>}
         </div>
-        <FavoriteButton productId={product.id} title={product.title} className="absolute top-1.5 right-1.5 z-10" />
+        <FavoriteButton productId={product.id} title={product.title} className="absolute top-1.5 end-1.5 z-10" />
       </div>
       <div className="flex flex-1 flex-col gap-1.5 pt-3">
         <p className="text-[0.8125rem] text-muted">

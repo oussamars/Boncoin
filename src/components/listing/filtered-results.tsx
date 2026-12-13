@@ -72,7 +72,7 @@ export function FilteredResults({ pool, params, sort, basePath, search = false, 
                     href={`${basePath}${queryWithout(params, f.param, f.value)}`}
                     scroll={false}
                     replace
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-control) border border-ink bg-white pr-2.5 pl-3 text-[0.9375rem] font-medium hover:bg-sand"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-control) border border-ink bg-white pe-2.5 ps-3 text-[0.9375rem] font-medium hover:bg-sand"
                   >
                     {f.label}
                     <X aria-hidden size={16} />

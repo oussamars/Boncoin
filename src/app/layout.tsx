@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
+import { DEFAULT_LOCALE, DIRECTION } from "@/lib/i18n";
 
 const bricolage = Bricolage_Grotesque({
   // Google's "latin" subset already covers French (é, è, ç, œ, «», narrow no-break space); latin-ext was 52 KB more
@@ -34,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr-MA" className={bricolage.variable}>
+    <html lang="fr-MA" dir={DIRECTION[DEFAULT_LOCALE]} className={bricolage.variable}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

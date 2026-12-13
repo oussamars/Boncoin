@@ -15,7 +15,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         </li>
         {items.map((c, i) => (
           <li key={c.href} className="flex items-center gap-1">
-            <ChevronRight aria-hidden size={14} />
+            <ChevronRight aria-hidden size={14} className="rtl:-scale-x-100" />
             {i === items.length - 1 ? (
               <span aria-current="page" className="text-ink">{c.label}</span>
             ) : (

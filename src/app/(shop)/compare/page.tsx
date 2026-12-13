@@ -173,12 +173,12 @@ function CompareTable({ comparison, ids, onlyDiff }: { comparison: Comparison; i
           <tr>
             <td className="max-md:hidden" />
             {products.map((p, i) => (
-              <th key={p.id} scope="col" className="px-2 pb-4 text-left align-top font-normal first-of-type:pl-0 md:first-of-type:pl-2">
+              <th key={p.id} scope="col" className="px-2 pb-4 text-start align-top font-normal first-of-type:ps-0 md:first-of-type:ps-2">
                 <div className="relative max-w-52">
                   <Link href={`/products/${p.slug}`} tabIndex={-1} aria-hidden>
                     <Frame image={p.image} label={p.title} sizes="(min-width: 768px) 208px, 45vw" ratio="1/1" priority />
                   </Link>
-                  <div className="absolute top-1.5 right-1.5">
+                  <div className="absolute top-1.5 end-1.5">
                     <RemoveFromComparison id={p.id} ids={ids} title={p.title} />
                   </div>
                 </div>
@@ -217,26 +217,26 @@ function CompareTable({ comparison, ids, onlyDiff }: { comparison: Comparison; i
 
 function RowPair({ label, help, values, differs, n }: { label: string; help?: string; values: (string | null)[]; differs: boolean; n: number }) {
   const badge = differs && (
-    <span className="ml-2 inline-flex rounded-(--radius-tag) bg-yellow px-1.5 text-[0.75rem] font-semibold text-ink">Diffère</span>
+    <span className="ms-2 inline-flex rounded-(--radius-tag) bg-yellow px-1.5 text-[0.75rem] font-semibold text-ink">Diffère</span>
   );
   return (
     <>
       {/* Phones: the label is a header row above the values; from md it becomes the first column. */}
       <tr className="md:hidden">
-        <th scope="colgroup" colSpan={n} className="border-t border-line pt-3 text-left text-sm font-semibold text-muted">
+        <th scope="colgroup" colSpan={n} className="border-t border-line pt-3 text-start text-sm font-semibold text-muted">
           {label}
           {badge}
         </th>
       </tr>
       <tr className={cx("md:border-t md:border-line", differs && "md:bg-sand/50")}>
-        <th scope="row" className="py-3 pr-4 text-left align-top text-[0.9375rem] font-medium max-md:hidden md:pl-3">
+        <th scope="row" className="py-3 pe-4 text-start align-top text-[0.9375rem] font-medium max-md:hidden md:ps-3">
           {label}
           {differs ? badge : null}
           {help && <span className="mt-1 block text-sm font-normal text-muted">{help}</span>}
         </th>
         {values.map((v, i) => (
-          <td key={i} className="px-2 py-3 align-top text-[0.9375rem] first-of-type:pl-0 max-md:pt-1 md:first-of-type:pl-2">
-            {v ?? <span className="text-muted italic">Non communiqué</span>}
+          <td key={i} className="px-2 py-3 align-top text-[0.9375rem] first-of-type:ps-0 max-md:pt-1 md:first-of-type:ps-2">
+            {v === null ? <span className="text-muted italic">Non communiqué</span> : <bdi>{v}</bdi>}
           </td>
         ))}
       </tr>

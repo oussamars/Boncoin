@@ -30,7 +30,7 @@ async function Sheet({ searchParams }: { searchParams: PageProps<"/admin/qr/impr
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href="/admin/qr" className="inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] underline underline-offset-4">
-          <ArrowLeft aria-hidden size={16} />
+          <ArrowLeft aria-hidden size={16} className="rtl:-scale-x-100" />
           Étiquettes QR
         </Link>
         {labels.length > 0 && <PrintButton />}

@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/container";
 import { Wordmark } from "@/components/ui/wordmark";
 import { HeaderActions } from "./header-actions";
 import { SearchField } from "./search-field";
+import { getDictionary } from "@/lib/i18n";
 
 /** Shorter labels for the desktop nav row only (full names everywhere else). */
 const NAV_LABELS: Record<string, string> = {
@@ -11,10 +12,11 @@ const NAV_LABELS: Record<string, string> = {
   "jardin-exterieur": "Jardin & terrasse",
 };
 
+const t = getDictionary().chrome;
 const EDITORIAL = [
-  { href: "/pieces", label: "Par pièce" },
-  { href: "/nouveautes", label: "Nouveautés" },
-  { href: "/promotions", label: "Promotions" },
+  { href: "/pieces", label: t.editorial.rooms },
+  { href: "/nouveautes", label: t.editorial.news },
+  { href: "/promotions", label: t.editorial.promotions },
 ];
 
 const navLink = "block whitespace-nowrap px-2 py-3 text-[0.875rem] font-medium xl:px-2.5 2xl:px-3 2xl:text-[0.9375rem]";
@@ -25,13 +27,13 @@ export function SiteHeader({ categories }: { categories: CategoryData[] }) {
   return (
     <>
       {/* Utility strip: only verified or demo-labelled information. */}
-      <aside aria-label="Démonstration et magasin" className="bg-navy text-white">
+      <aside aria-label={t.demoStrip.label} className="bg-navy text-white">
         <Container className="flex min-h-9 items-center justify-between gap-4 text-[0.8125rem]">
           <p className="flex items-center gap-2">
             <span aria-hidden className="losange text-[0.55rem]" />
             <span>
-              <span className="font-semibold">Démonstration</span>
-              <span className="max-sm:hidden"> : produits, prix et stocks fictifs</span>
+              <span className="font-semibold">{t.demoStrip.title}</span>
+              <span className="max-sm:hidden">{t.demoStrip.detail}</span>
             </span>
           </p>
           <div className="flex items-center gap-5 max-sm:hidden">
@@ -44,7 +46,7 @@ export function SiteHeader({ categories }: { categories: CategoryData[] }) {
               ))}
             </ul>
             <Link href="/store" className="underline-offset-4 hover:underline">
-              Magasin à Tassila, Agadir
+              {t.demoStrip.storeLink}
             </Link>
           </div>
         </Container>
@@ -54,7 +56,7 @@ export function SiteHeader({ categories }: { categories: CategoryData[] }) {
         <Container className="flex items-center gap-4 py-3 lg:gap-8 lg:py-4">
           <Wordmark className="shrink-0" />
           <SearchField className="flex-1 max-lg:hidden lg:max-w-[680px]" id="site-search-desktop" />
-          <div className="ml-auto">
+          <div className="ms-auto">
             <HeaderActions />
           </div>
         </Container>
@@ -62,7 +64,7 @@ export function SiteHeader({ categories }: { categories: CategoryData[] }) {
           <SearchField id="site-search-mobile" />
         </Container>
 
-        <nav aria-label="Rayons" className="max-lg:hidden">
+        <nav aria-label={t.categoriesNav} className="max-lg:hidden">
           <Container className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             <ul className="flex items-center">
               {home.map((c) => (

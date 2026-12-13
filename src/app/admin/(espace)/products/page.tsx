@@ -76,33 +76,33 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin/p
         <p className="mt-3 rounded-(--radius-frame) bg-sand p-5 text-muted">Aucun produit ne correspond à ces critères.</p>
       ) : (
         <div tabIndex={0} role="region" aria-label="Produits du catalogue" className="relative mt-3 overflow-x-auto rounded-(--radius-frame) border border-line bg-white focus-visible:outline-2 focus-visible:outline-navy">
-          <table className="w-full min-w-[44rem] text-left text-[0.9375rem]">
+          <table className="w-full min-w-[44rem] text-start text-[0.9375rem]">
             <caption className="sr-only">Produits du catalogue de démonstration</caption>
             <thead className="bg-sand/60 text-sm text-muted">
               <tr>
-                <th scope="col" className="py-2 pr-3 pl-4 font-medium">Produit</th>
+                <th scope="col" className="py-2 pe-3 ps-4 font-medium">Produit</th>
                 <th scope="col" className="px-3 py-2 font-medium">Rayon</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">Prix</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">Stock</th>
-                <th scope="col" className="px-3 py-2 pr-4 font-medium">Statut</th>
+                <th scope="col" className="px-3 py-2 text-end font-medium">Prix</th>
+                <th scope="col" className="px-3 py-2 text-end font-medium">Stock</th>
+                <th scope="col" className="px-3 py-2 pe-4 font-medium">Statut</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id} className="border-t border-line">
-                  <td className="py-2 pr-3 pl-4">
+                  <td className="py-2 pe-3 ps-4">
                     <Link href={`/admin/products/${p.id}`} className="font-semibold underline-offset-4 hover:underline">
                       {p.title}
                     </Link>
                     <span className="block text-sm text-muted tabular-nums">{p.sku}</span>
                   </td>
                   <td className="px-3 py-2 text-muted">{p.category}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
+                  <td className="px-3 py-2 text-end whitespace-nowrap tabular-nums">
                     {formatPrice(p.priceMinor)}
                     {p.compareAtMinor && <span className="block text-sm text-muted line-through">{formatPrice(p.compareAtMinor)}</span>}
                   </td>
-                  <td className={cx("px-3 py-2 text-right tabular-nums", p.stock === 0 && "font-semibold text-danger")}>{p.stock}</td>
-                  <td className="px-3 py-2 pr-4">
+                  <td className={cx("px-3 py-2 text-end tabular-nums", p.stock === 0 && "font-semibold text-danger")}>{p.stock}</td>
+                  <td className="px-3 py-2 pe-4">
                     <StatusBadge status={p.status} />
                   </td>
                 </tr>

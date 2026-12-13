@@ -101,12 +101,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin/ana
               <p className="mt-2 text-muted">Aucune activité produit sur cette période.</p>
             ) : (
               <div tabIndex={0} role="region" aria-labelledby="top-products" className="relative mt-3 overflow-x-auto rounded-(--radius-frame) border border-line bg-white focus-visible:outline-2 focus-visible:outline-navy">
-                <table className="w-full min-w-[36rem] text-left text-[0.9375rem]">
+                <table className="w-full min-w-[36rem] text-start text-[0.9375rem]">
                   <thead className="border-b border-line bg-sand/60 text-sm">
                     <tr>
                       <th scope="col" className="px-4 py-2.5 font-semibold">Produit</th>
                       {["Vues", "Scans", "Comparé", "Panier"].map((h) => (
-                        <th key={h} scope="col" className="px-4 py-2.5 text-right font-semibold">{h}</th>
+                        <th key={h} scope="col" className="px-4 py-2.5 text-end font-semibold">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -118,7 +118,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin/ana
                           <span className="block text-sm text-muted">{p.sku}</span>
                         </th>
                         {[p.views, p.scans, p.compares, p.carts].map((v, i) => (
-                          <td key={i} className={cx("px-4 py-2.5 text-right tabular-nums", v === 0 && "text-muted")}>{n(v)}</td>
+                          <td key={i} className={cx("px-4 py-2.5 text-end tabular-nums", v === 0 && "text-muted")}>{n(v)}</td>
                         ))}
                       </tr>
                     ))}
@@ -136,13 +136,13 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin/ana
               <p className="mt-2 text-muted">Aucun scan sur cette période.</p>
             ) : (
               <div tabIndex={0} role="region" aria-labelledby="top-labels" className="relative mt-3 overflow-x-auto rounded-(--radius-frame) border border-line bg-white focus-visible:outline-2 focus-visible:outline-navy">
-                <table className="w-full min-w-[32rem] text-left text-[0.9375rem]">
+                <table className="w-full min-w-[32rem] text-start text-[0.9375rem]">
                   <thead className="border-b border-line bg-sand/60 text-sm">
                     <tr>
                       <th scope="col" className="px-4 py-2.5 font-semibold">Étiquette</th>
                       <th scope="col" className="px-4 py-2.5 font-semibold">Produit</th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-semibold">Scans</th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-semibold">Sessions</th>
+                      <th scope="col" className="px-4 py-2.5 text-end font-semibold">Scans</th>
+                      <th scope="col" className="px-4 py-2.5 text-end font-semibold">Sessions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -153,8 +153,8 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin/ana
                           {!l.active && <span className="block font-sans text-sm font-normal tracking-normal text-muted">Désactivée</span>}
                         </th>
                         <td className="px-4 py-2.5">{l.title}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{n(l.scans)}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{n(l.sessions)}</td>
+                        <td className="px-4 py-2.5 text-end tabular-nums">{n(l.scans)}</td>
+                        <td className="px-4 py-2.5 text-end tabular-nums">{n(l.sessions)}</td>
                       </tr>
                     ))}
                   </tbody>

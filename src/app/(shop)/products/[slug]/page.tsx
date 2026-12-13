@@ -82,7 +82,9 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
                   {keySpecs.map((s) => (
                     <li key={s.key} className="bg-paper px-3 py-2.5">
                       <span className="block text-[0.8125rem] text-muted">{s.label}</span>
-                      <span className="block font-semibold">{s.value}</span>
+                      <span className="block font-semibold">
+                        <bdi>{s.value}</bdi>
+                      </span>
                     </li>
                   ))}
                 </ul>

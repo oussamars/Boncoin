@@ -203,11 +203,11 @@ export function SearchField({ className, defaultValue = "", id = "site-search" }
         enterKeyHint="search"
         maxLength={100}
         placeholder="Rechercher : frigo, miroir, jacuzzi…"
-        className="h-12 w-full rounded-(--radius-control) border border-line bg-white pr-14 pl-4 text-base text-ink placeholder:text-muted/90 transition-colors focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-navy"
+        className="h-12 w-full rounded-(--radius-control) border border-line bg-white pe-14 ps-4 text-base text-ink placeholder:text-muted/90 transition-colors focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-navy"
       />
       <button
         type="submit"
-        className="absolute top-1 right-1 flex size-10 cursor-pointer items-center justify-center rounded-(--radius-control) bg-navy text-white transition-colors hover:bg-navy-deep"
+        className="absolute top-1 end-1 flex size-10 cursor-pointer items-center justify-center rounded-(--radius-control) bg-navy text-white transition-colors hover:bg-navy-deep"
       >
         <Search aria-hidden size={20} strokeWidth={2.25} />
         <span className="sr-only">Lancer la recherche</span>

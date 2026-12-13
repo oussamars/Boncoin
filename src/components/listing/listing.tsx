@@ -47,7 +47,7 @@ export function Listing({ title, description, crumbs, chips, query, searchParams
                   }
                 >
                   {c.label}
-                  {c.count !== undefined && <span className={c.active ? "ml-1.5 text-paper/70" : "ml-1.5 text-muted"}>{c.count}</span>}
+                  {c.count !== undefined && <span className={c.active ? "ms-1.5 text-paper/70" : "ms-1.5 text-muted"}>{c.count}</span>}
                 </Link>
               </li>
             ))}

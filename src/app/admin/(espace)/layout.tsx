@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <>
       <a
         href="#admin-contenu"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-(--radius-control) focus:bg-yellow focus:px-4 focus:py-3 focus:font-semibold focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-(--radius-control) focus:bg-yellow focus:px-4 focus:py-3 focus:font-semibold focus:text-ink"
       >
         Aller au contenu
       </a>
@@ -22,7 +22,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <span className="rounded-(--radius-tag) border border-line px-1.5 py-0.5 text-[0.8125rem] font-semibold text-muted">Admin démo</span>
           </div>
           <AdminNav />
-          <div className="ml-auto flex items-center gap-4 text-[0.9375rem]">
+          <div className="ms-auto flex items-center gap-4 text-[0.9375rem]">
             <Link href="/" className="inline-flex min-h-11 items-center underline underline-offset-4">
               Voir la boutique
             </Link>

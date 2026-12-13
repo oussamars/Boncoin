@@ -81,7 +81,7 @@ an evidence-log entry, and a commit block for the user.
 | T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☑ T9a demo mode 2026-12-12 · T9b Gemini 2026-12-13 |
 | T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☑ 2026-12-13 |
 | T11a | Performance pass, iOS input zoom, 404 decision, README, presentation script | measured vitals, docs match the app | ☑ 2026-12-13 |
-| T11b | Brief gaps found in the T11a audit: "request a salesperson" (demo-only queue with explicit confirmation), FR/AR dictionary + RTL layout preparation | brief §7 and §1 | ◐ salesperson request ☑ 2026-12-13 · RTL ☐ |
+| T11b | Brief gaps found in the T11a audit: "request a salesperson" (demo-only queue with explicit confirmation), FR/AR dictionary + RTL layout preparation | brief §7 and §1 | ☑ 2026-12-13 (salesperson request, Arabic dictionary and RTL layout) |
 | T11c | Vercel + Neon deploy, printed QR on a real phone (needs the owner's accounts) | brief definition of done on the HTTPS preview | ☐ |
 
 **User actions:** T6 demo admin password in `.env` · T9 Gemini key · T11 Vercel + Neon accounts and the phone scan.
@@ -363,7 +363,8 @@ may run as a separate function. Decision: keep the documented behaviour (the URL
 - `docs/PRESENTATION.md` gives the 20-minute script in brief §11 order, the "why not plain QR labels" argument, the validations to ask for and a pilot proposal.
 
 **Audit findings for T11b.** The brief's "request a salesperson" feature is missing from the app and from the earlier plan. RTL preparation needs
-the about 890 physical left/right utility classes converted to logical ones.
+the physical left/right utility classes converted to logical ones. The first estimate of "about 890" was a search artefact; the real
+count was 81 (see T11b part 2).
 
 ### 2026-12-13 · T11b (part 1) "Demander un vendeur" and the owner deployment guide
 | Check | Command | Result |
@@ -387,4 +388,28 @@ the about 890 physical left/right utility classes converted to logical ones.
 **Owner guide.** `docs/GUIDE_DEPLOYMENT.md` gives the step-by-step deployment (Neon, then Vercel, then the public address), the
 smoke checks, and the real-phone QR checklist (brief Milestone 3). It is written to be followed alone or with an AI. It
 never asks for a secret in a chat, and it keeps the admin password out of Vercel (only its hash is in the database).
+
+### 2026-12-13 · T11b (part 2) Arabic preparation: dictionary and right-to-left layout
+| Check | Command | Result |
+|---|---|---|
+| Lint / types / unit | `npm run lint`, `npm run typecheck`, `npm test` | 0 problems / pass / 143/143 (new `i18n.test.ts`: same keys in French and Arabic, none empty, Arabic strings in Arabic script, French default LTR, Arabic RTL) |
+| E2E | `npm run test:e2e:prod` (twice) | 220 pass, 24 skipped by design, 0 server errors. French wording is unchanged (all existing text assertions still pass) |
+| RTL | new `tests/e2e/rtl.spec.ts` (desktop + mobile) | French pages declare `dir="ltr"`. Switched to `dir="rtl"`, 6 pages (home, category, search, product, compare, checkout) have no sideways scrolling, the logo and the first bottom-bar item move to the right, "8 990 DH" keeps its order, and the breadcrumb chevrons flip |
+| Code review | `/code-review medium` | 0 findings |
+| Screenshots | RTL at 390 and 1440 | home, category, search, product, compare and checkout mirror cleanly; the hero's photo markers stay on their spots (intended) |
+
+**Layout.**
+- 73 physical utilities became logical (`ms/me/ps/pe`, `start/end`, `text-start/end`, `border-s`), with variants and negative values kept.
+  An inventory script found 81 physical classes in total. The rest are deliberate: `inset-x` is symmetric, and the hero's photo markers
+  and their bubbles keep physical positions because the photo is not mirrored. The bubbles' text alignment does follow the reading direction.
+- Amounts are isolated (`dir="ltr"` in `Price`), characteristic values use `<bdi>` (each value takes its own direction), and the
+  directional icons (breadcrumb chevron, admin back arrows) get `rtl:-scale-x-100`.
+
+**Dictionary.** `src/lib/i18n/` holds `fr.ts` (the source of truth for the key shape), `ar.ts` (typed against it; Modern Standard
+Arabic, to be reviewed by a native speaker from the shop) and the locale config (`DEFAULT_LOCALE = "fr"`; direction per locale,
+used for `<html dir>`). The site frame reads it: skip link, demo strip, editorial links, category nav label, header actions, bottom
+bar and store banner. Pages and product data stay in French: the brief does not require full translation.
+
+**Still to do to switch Arabic on** (after demo validation): choose the locale per URL (`/ar/…`) or per setting, translate the pages and
+the catalogue, and pass `lang`/`dir` from the chosen locale.
 

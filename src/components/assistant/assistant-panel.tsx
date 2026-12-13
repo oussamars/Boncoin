@@ -12,7 +12,7 @@ type Exchange = { id: number; question: string } & ({ state: "pending" } | { sta
 
 const MAX_SHOWN = 6;
 const chip =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-paper px-4 text-left text-[0.9375rem] hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-paper px-4 text-start text-[0.9375rem] hover:border-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * Shopping assistant for a product page or a search. Answers come from /api/assistant (catalogue data only).
@@ -81,7 +81,7 @@ export function AssistantPanel({
         <ol aria-live="polite" className="mt-5 space-y-5">
           {exchanges.map((e) => (
             <li key={e.id}>
-              <p dir="auto" className="ml-auto w-fit max-w-[85%] rounded-(--radius-control) bg-sand px-4 py-2.5 text-[0.9375rem]">
+              <p dir="auto" className="ms-auto w-fit max-w-[85%] rounded-(--radius-control) bg-sand px-4 py-2.5 text-[0.9375rem]">
                 <span className="sr-only">Votre question : </span>
                 {e.question}
               </p>

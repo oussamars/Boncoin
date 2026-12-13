@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { CompareTray } from "@/components/product/compare-tray";
 import { StoreBanner } from "@/components/store/store-banner";
 import { getCategories, getStore } from "@/lib/catalog/queries";
+import { getDictionary } from "@/lib/i18n";
 
 /** Storefront frame (header, store banner, footer, compare tray, bottom nav). The admin has its own. */
 export async function ShopChrome({ children }: { children: React.ReactNode }) {
@@ -16,9 +17,9 @@ export async function ShopChrome({ children }: { children: React.ReactNode }) {
     <>
       <a
         href="#contenu"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-(--radius-control) focus:bg-yellow focus:px-4 focus:py-3 focus:font-semibold focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-(--radius-control) focus:bg-yellow focus:px-4 focus:py-3 focus:font-semibold focus:text-ink"
       >
-        Aller au contenu
+        {getDictionary().chrome.skipLink}
       </a>
       <SiteHeader categories={categories} />
       <Suspense fallback={null}>

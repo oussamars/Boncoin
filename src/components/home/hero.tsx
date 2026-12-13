@@ -95,7 +95,7 @@ function HeroFigure({ image, hotspots }: { image: CatalogImage | null; hotspots:
             </span>
             <span
               className={cx(
-                "pointer-events-none absolute top-1/2 w-max max-w-56 -translate-y-1/2 rounded-(--radius-control) bg-paper px-3 py-2 text-left opacity-0 shadow-pop transition-opacity group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100 max-md:hidden",
+                "pointer-events-none absolute top-1/2 w-max max-w-56 -translate-y-1/2 rounded-(--radius-control) bg-paper px-3 py-2 text-start opacity-0 shadow-pop transition-opacity group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100 max-md:hidden",
                 left ? "right-12" : "left-12",
               )}
             >
