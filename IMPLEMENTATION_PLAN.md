@@ -79,8 +79,10 @@ an evidence-log entry, and a commit block for the user.
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☑ 2026-12-12 |
 | T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☑ 2026-12-12 |
 | T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☑ T9a demo mode 2026-12-12 · T9b Gemini 2026-12-13 |
-| T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☑ 2026-12-13 (Unsplash reporting finishes with hourly re-runs) |
-| T11 | Vercel + Neon deploy, printed QR on a real phone, Lighthouse/a11y pass, FR/AR dictionary + RTL check, README, presentation script | brief definition of done on the HTTPS preview | ☐ |
+| T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☑ 2026-12-13 |
+| T11a | Performance pass, iOS input zoom, 404 decision, README, presentation script | measured vitals, docs match the app | ☑ 2026-12-13 |
+| T11b | Brief gaps found in the T11a audit: "request a salesperson" (demo-only queue with explicit confirmation), FR/AR dictionary + RTL layout preparation | brief §7 and §1 | ☐ |
+| T11c | Vercel + Neon deploy, printed QR on a real phone (needs the owner's accounts) | brief definition of done on the HTTPS preview | ☐ |
 
 **User actions:** T6 demo admin password in `.env` · T9 Gemini key · T11 Vercel + Neon accounts and the phone scan.
 
@@ -313,7 +315,7 @@ can produce an empty `MAX_TOKENS` answer, so it is applied only to the last allo
 
 **Unsplash download tracking.** `scripts/images/track-downloads.ts` calls each used photo's `download_location` (API guideline). It can be resumed, never
 prints the key, checks the host and stops before the hourly quota. Reported photos are logged with a timestamp in
-`scripts/images/download-log.json` (committed): 27/80 on the first run. Re-run it hourly until it prints "All photos used are reported".
+`scripts/images/download-log.json` (committed). All 80 photos in use were reported by 2026-12-13 12:46, after three hourly runs (27, then 49, then 4).
 
 **Mobile hero.** The DOM order is now headline → photo → text and actions, so the photo with its product markers is on the first screen
 and the focus order matches (e2e test). Desktop uses a two-row grid and is unchanged.
@@ -326,4 +328,40 @@ before hydration. The e2e test opens and closes it with JavaScript disabled.
 **Copy.** No English or all-caps labels found. Non-breaking spaces were added before ":" in the assistant intros (a colon wrapped onto
 its own line at 390 px). Known polish item: about 140 other French spaces before `: ? !` are still regular spaces. Changing them is
 deferred because many are inside strings that tests compare exactly.
+
+### 2026-12-13 · T11a Performance, phone fields, docs
+**Web vitals** (`node scripts/perf/vitals.mjs http://localhost:3100 slow4g|4g` on the production build, Pixel 7 emulation,
+Chrome performance APIs; no Lighthouse dependency added). The script also checks that the hero photo is never upscaled.
+
+| Page | Slow 4G (1.6 Mbit/s, 150 ms, CPU ×4) LCP, before → after | Typical 4G (9 Mbit/s, 85 ms, CPU ×4) LCP / CLS |
+|---|---|---|
+| `/` | 5.85 s → 4.77 s | 0.93 s / 0.000 |
+| `/categories/refrigerateurs` | 1.59 s → 1.54 s | 0.52 s / 0.000 |
+| `/search?q=frigo moins de 6000 dh` | 1.15 s → 1.16 s | 0.43 s / 0.000 |
+| `/products/refrigerateur-2-portes-450l-no-frost` | 2.35 s → 2.08 s | 0.56 s / 0.000 |
+
+Causes found and fixed:
+- `priority` is deprecated in Next 16 and no longer raised fetch priority, so `Frame` and the hero now use `preload` + `loading="eager"` + `fetchPriority="high"`.
+- The hero's `sizes` now matches the real slot, and its weight is controlled by quality (q45): about 110 KB on phones instead of 218 KB, and sharp
+  from 360 px at 2.6× to 1440 px at 2×. A first attempt that declared a 315 px slot (85 KB, LCP 4.27 s) left the photo upscaled between 480 and 639 px;
+  the review caught it.
+- The `latin-ext` font subset (52 KB) is dropped, because Google's `latin` subset covers French.
+
+On slow 4G the home page is still limited by shared bandwidth: about 880 KB in the first seconds, mostly lazy photos within Chrome's
+loading distance, scripts and the variable font. Blocking time stays below 65 ms, and CLS is at most 0.031.
+
+**Phone fields.** A new e2e test measures every input, select and textarea on 7 pages at phone size: each must be at least 16 px, or iOS Safari zooms on focus.
+It found the sort select (14 px), now fixed. Checkout fields were already 16 px.
+
+**Unknown product URLs.** Next 16 documents that with Cache Components the prerendered shell sends a 200 first, and the
+not-found UI streams with `noindex`. A true 404 would need a database lookup in `proxy.ts` on every product request, and the proxy
+may run as a separate function. Decision: keep the documented behaviour (the URLs are never indexed). This is recorded in the README's known limits.
+
+**Docs.**
+- `README.md` was rewritten. It covers setup, demo access from `.env`, what the demo does, the honesty rules, known limits and the integration path.
+  Every claim was checked against the code (routes, synonyms, facets, scan counts, store-mode switch).
+- `docs/PRESENTATION.md` gives the 20-minute script in brief §11 order, the "why not plain QR labels" argument, the validations to ask for and a pilot proposal.
+
+**Audit findings for T11b.** The brief's "request a salesperson" feature is missing from the app and from the earlier plan. RTL preparation needs
+the about 890 physical left/right utility classes converted to logical ones.
 
