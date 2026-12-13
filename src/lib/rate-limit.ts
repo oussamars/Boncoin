@@ -40,6 +40,8 @@ export const RATE_RULES = {
   // Password guessing: a handful of tries per minute and address.
   adminLogin: { limit: 10, windowMs: 60_000 },
   adminWrite: { limit: 300, windowMs: 60_000 },
+  // "Tester Gemini" in the admin diagnostic: real API calls on the assistant's key and quota.
+  geminiTest: { limit: 5, windowMs: 60_000 },
 } satisfies Record<string, RateRule>;
 
 /** Upper bound on tracked keys, so rotating addresses cannot grow memory without limit. */

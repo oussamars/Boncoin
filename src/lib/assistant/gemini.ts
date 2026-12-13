@@ -12,6 +12,11 @@ import type { AssistantAnswer } from "./types";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 export const MAX_ROUNDS = 5;
+
+/** Removes the key from any text we keep (logs, admin diagnostic), in case Google ever echoes it back. */
+export function redactKey(text: string, apiKey: string): string {
+  return apiKey ? text.split(apiKey).join("[clé]") : text;
+}
 const MAX_CALLS_PER_ROUND = 6;
 const MAX_PRODUCTS = 4;
 
@@ -147,7 +152,7 @@ export async function answerWithGemini(input: GeminiInput, data: ToolData, opts:
     if (!res.ok) {
       // Status and Google's error message only (never the key, the question or the catalogue data).
       const detail = await res.json().then((j: { error?: { status?: string; message?: string } }) => `${j.error?.status ?? ""} ${j.error?.message?.slice(0, 200) ?? ""}`, () => "");
-      return { ok: false, reason: "http", detail: `${res.status} ${detail}`.trim() };
+      return { ok: false, reason: "http", detail: redactKey(`${res.status} ${detail}`.trim(), opts.apiKey) };
     }
     const json = (await res.json()) as { candidates?: { content?: Content }[] };
     const content = json.candidates?.[0]?.content;
@@ -192,4 +197,40 @@ export async function answerWithGemini(input: GeminiInput, data: ToolData, opts:
     contents.push({ role: "user", parts: responses });
   }
   return { ok: false, reason: "rounds" };
+}
+
+export interface PingResult {
+  ok: boolean;
+  /** HTTP status, or 0 when Google could not be reached (network error, timeout). */
+  status: number;
+  /** Google's error status ("PERMISSION_DENIED", "NOT_FOUND"…), when any. */
+  googleStatus: string | null;
+  /** Google's error message (never contains the key), shortened. */
+  message: string | null;
+  ms: number;
+}
+
+/**
+ * Admin diagnostic: one minimal call (no tools, a few tokens) to the same endpoint and model as the assistant, to tell
+ * a missing or invalid key, an unknown model, a quota or an outage apart. Returns no answer text.
+ */
+export async function pingGemini(opts: { apiKey: string; model: string; signal?: AbortSignal; fetchImpl?: typeof fetch; now?: () => number }): Promise<PingResult> {
+  const now = opts.now ?? (() => performance.now());
+  const started = now();
+  try {
+    const res = await (opts.fetchImpl ?? fetch)(`${ENDPOINT}/${encodeURIComponent(opts.model)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey },
+      signal: opts.signal,
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Réponds seulement : OK" }] }], generationConfig: { maxOutputTokens: 16 } }),
+    });
+    const ms = Math.round(now() - started);
+    if (res.ok) return { ok: true, status: res.status, googleStatus: null, message: null, ms };
+    const body = (await res.json().catch(() => null)) as { error?: { status?: string; message?: string } } | null;
+    const message = body?.error?.message ? redactKey(body.error.message, opts.apiKey).slice(0, 200) : null;
+    return { ok: false, status: res.status, googleStatus: body?.error?.status ?? null, message, ms };
+  } catch (err) {
+    const timeout = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return { ok: false, status: 0, googleStatus: null, message: timeout ? "Pas de réponse de Google dans le délai." : "Google injoignable depuis le serveur.", ms: Math.round(now() - started) };
+  }
 }

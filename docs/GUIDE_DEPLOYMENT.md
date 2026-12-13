@@ -41,6 +41,9 @@ Paste this to your assistant first, then work through the parts together:
    - **Pooled** (the "Connection pooling" switch is ON; the host contains `-pooler`). It goes in Vercel (part C).
    - **Direct** (switch OFF, no `-pooler`). It is used once from your Mac, just below.
    Keep this page open, and don't save either string in a file in the repository.
+   **In both strings, replace `sslmode=require` with `sslmode=verify-full`** (keep `channel_binding=require`). This is the same
+   protection the driver applies today: it checks the certificate and the server name. Writing it out stops the "SECURITY WARNING"
+   about `sslmode`, and keeps that protection when the driver changes in pg v9.
 3. In a terminal, in the project folder, create the tables and the demo catalogue in Neon, using the **direct** string.
    Choose a **new strong admin password** for the online demo (at least 12 characters; keep it in a password manager):
 
@@ -82,7 +85,10 @@ If you see "DATABASE_URL is not set" or "Environment variable not found", run th
 ✅ The deployment shows **Ready**, with a production address such as `https://boncoin-demo.vercel.app`.
 
 ❌ If the build fails with a database error, check that `DATABASE_URL` is set for "Production". The pooled string must
-end with `?sslmode=require`; Neon's copy button includes it.
+contain `sslmode=verify-full` (part B step 2).
+
+> **A variable only applies to new deployments.** After adding or changing any variable in Vercel, go to **Deployments**, open
+> the latest deployment, and choose **⋯ → Redeploy**. Otherwise the site keeps running with the old values.
 
 ## Part D · Set the public address and redeploy (5 min)
 
@@ -107,6 +113,10 @@ On your computer, at the production address:
 - [ ] A product page opens; the assistant answers "Est-ce adapté à une famille de 5 ?".
 - [ ] Add a product to the cart, place a demo order with pickup: the order page shows a reference `DEMO-…`.
 - [ ] `/admin` → **Statistiques** shows non-zero counts after these steps.
+- [ ] `/admin` → **Diagnostic**, which shows everything this deployment reads, without any secret:
+  - **Assistant:** if you set a Gemini key, the page shows "Assistant IA (Gemini)", "Clé GEMINI_API_KEY : présente", and **Tester Gemini** answers "Gemini répond (HTTP 200…)".
+  - **Déploiement:** "Commit" is the first 7 characters of your latest pushed commit (compare with GitHub).
+  - **Base de données:** "verify-full". "Adresse des étiquettes" shows "adresse publique correcte".
 
 ## Part F · Real phone test with printed labels (15 min)
 
@@ -135,6 +145,43 @@ Send me only:
 2. The ticked or unticked boxes from parts E and F. For each unticked box, say what you saw instead (a screenshot helps).
 
 You can also tick the boxes in this file and commit it. I will record the results in `IMPLEMENTATION_PLAN.md` and fix any problem.
+
+## Troubleshooting
+
+### The assistant says "Mode démo" although you added a Gemini key
+1. Open `/admin/diagnostic`. If "Clé GEMINI_API_KEY" shows **absente sur ce déploiement**, the running deployment does not have the key.
+   In Vercel, **Settings → Environment Variables**, check:
+   - the name is exactly `GEMINI_API_KEY`, with no space before or after it;
+   - the value has no quotes;
+   - **Production** is ticked.
+
+   Then **Redeploy** (see the note in part C). Reload the diagnostic page: it should now say "présente".
+2. If `ASSISTANT_MODE` shows "demo (mode démo forcé)", delete the `ASSISTANT_MODE` variable in Vercel, then Redeploy.
+3. If the key is present, click **Tester Gemini**. The page explains the result:
+   - **400:** the key was refused;
+   - **403:** the key has no access to the Gemini API;
+   - **404:** unknown model;
+   - **429:** quota reached;
+   - **503:** Google is overloaded.
+
+   Fix the key in Google AI Studio if needed (never paste it in a chat), update it in Vercel, then Redeploy.
+4. **Vercel → Logs:** each question writes one line, without the question itself:
+   - `[assistant] mode=ia key=present … answeredBy=ia` means Gemini answered;
+   - `mode=demo key=missing` means the key is missing;
+   - `answeredBy=demo-fallback:… detail=…` means Gemini was called but its answer was not used. The detail gives Google's status.
+
+### "SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'"
+The connection string says `sslmode=require`. Replace it with `sslmode=verify-full` in Vercel's `DATABASE_URL` (Production and
+Preview), then Redeploy. To check the direct string from your Mac without changing anything (read-only):
+
+```bash
+export DATABASE_URL='<direct connection string, with sslmode=verify-full>'
+npx prisma migrate status
+unset DATABASE_URL
+```
+
+Expected: "Database schema is up to date!" and no warning. `/admin/diagnostic` then shows "verify-full".
+Never use `sslmode=no-verify` or `uselibpqcompat=true`: they turn certificate checking off.
 
 ## Later: reset the online demo
 

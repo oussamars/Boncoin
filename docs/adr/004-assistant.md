@@ -27,6 +27,13 @@ must also work with no AI key, no network, and on a free API quota that Google c
     a 15 s timeout, and its own rate limits (8 IA answers per minute per address, 30 per minute for the server).
 - **Privacy:** questions are not stored. Analytics keep only the intent and the mode. With the AI on, the panel
   says the question is sent to Google; on the free tier Google may use it to improve its products (noted in `.env.example`).
+- **Diagnosis in production** (added 2026-12-13, after the deployed site answered in demo mode: the running deployment read no key, and the
+  Vercel-side cause (scope, redeploy or name) is confirmed with the diagnostic page):
+  - each question logs one line: mode, key present (a boolean), `ASSISTANT_MODE`, whether Gemini was called, the outcome and
+    the time. Never the question or the key;
+  - `/admin/diagnostic` shows the same status and the deployment's commit and region, and can send one minimal test call to Gemini
+    (`pingGemini`), which reports the HTTP status and Google's message;
+  - a key made only of spaces counts as missing, and the key is trimmed before use.
 - The mode shown in the panel is read at request time (`connection()` under `<Suspense>`), so the label and the
   privacy notice always match what the server does.
 

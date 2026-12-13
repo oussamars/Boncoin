@@ -29,6 +29,10 @@ n'est écrit dans le code ; sans `ADMIN_PASSWORD`, le seed ne crée pas de compt
 **Assistant** : sans clé, il répond en « Mode démo » (règles, sans IA). Avec `GEMINI_API_KEY`, il répond avec Gemini et
 repasse en mode démo si l'IA ne répond pas de façon fiable. `ASSISTANT_MODE=demo` force le mode démo.
 
+**Diagnostic** (`/admin/diagnostic`) : mode de l'assistant, présence de la clé (jamais sa valeur), test de Gemini, commit et
+région du déploiement, chiffrement de la base. Chaque question à l'assistant écrit une ligne `[assistant] …` dans les journaux du
+serveur, sans le texte de la question.
+
 `npm run db:seed` remet le catalogue de démonstration à zéro : commandes, statistiques et modifications admin sont effacées.
 Redémarrez ensuite un serveur `next start` déjà lancé.
 

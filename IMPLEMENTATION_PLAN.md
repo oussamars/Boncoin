@@ -433,3 +433,28 @@ the catalogue, and pass `lang`/`dir` from the chosen locale.
 - What remains on slow 4G is the hero (109 KB) and the variable font (128 KB) sharing bandwidth. Dropping the font's width axis would change the
   design, so it was not done.
 
+### 2026-12-13 · Production fixes: Gemini in demo mode, PostgreSQL SSL warning, session race
+| Check | Command | Result |
+|---|---|---|
+| Lint / types / unit | `npm run lint`, `npm run typecheck`, `npm test` | 0 problems / pass / 150/150 (new `diagnostic.test.ts`: `assistantStatus`, `sslModeOf`, `pingGemini` with 200/400/404/429/network errors, key redaction) |
+| E2E | `npm run test:e2e:prod` (twice) | 224 pass, 24 skipped by design, 0 server errors |
+| Stress | `E2E_PROD=1 npx playwright test assistant autocomplete --repeat-each=5` | 220/220 |
+| Live Gemini | `ASSISTANT_MODE=ia E2E_PROD=1 npx playwright test assistant-ia --project=desktop` | 4/4 |
+| Manual | dev server with the local key | "Tester Gemini" gives HTTP 200 in 841 ms; a question is answered with `mode: "ia"`; log line `[assistant] mode=ia key=present forced=absent gemini=called answeredBy=ia ms=2465` |
+| Code review | `/code-review medium` | 2 findings, fixed: the Gemini test used the generic admin limit (now 5/min plus the assistant's server-wide budget), and Google's error detail was logged unredacted (now `redactKey`) |
+
+**Root causes.**
+1. **Demo mode in production.** It can only come from `assistantMode()` returning "demo" at runtime: the deployment read no `GEMINI_API_KEY` (or `ASSISTANT_MODE=demo`).
+   - **Confirmed:** the compiled code reads the variable at runtime, and nothing in the repo forces demo mode.
+   - **Still a hypothesis until the owner checks `/admin/diagnostic`:** the exact Vercel-side cause (variable scope, added after the deployment was built, or name).
+   - The route used to log nothing when the key was missing. It now logs one line per question (mode, key present yes/no, Gemini called, outcome), without the question or the key.
+2. **SSL warning.** pg 8 treats `sslmode=require` as `verify-full` and warns that pg 9 will not. `sslmode=verify-full`, written explicitly, keeps exactly
+   today's checks (certificate and host name) and removes the ambiguity. This is a configuration change only, documented in the guide.
+   `uselibpqcompat=true` was rejected because it turns verification off.
+3. **Session race (existing bug, made a test flaky).** A question sent while the first page-view beacon was in flight created its own anonymous id,
+   so one visit counted as two sessions. Reproduced deterministically by holding the beacon's response. Fixed in `track.ts`: `tracksSettled()`,
+   which the assistant awaits for at most 1.5 s. Verified on a production build: 3 visits out of 3 had a single session. A new e2e test covers it.
+
+**Added:** `/admin/diagnostic`, which shows the assistant's mode, whether the key is present, `ASSISTANT_MODE`, the model, a "Tester Gemini" button, the Vercel environment, commit and region, the database
+`sslmode` and the label address. No secret is displayed; the page's HTML is checked for that in e2e.
+

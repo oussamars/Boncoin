@@ -150,6 +150,19 @@ test("input checks and anonymous measurement", async ({ request, page, context }
   expect(event.meta).toEqual({ intent: "explain", answeredBy: "demo" });
 });
 
+test("a question asked while the page view is still being recorded stays in the same anonymous session", async ({ page, context }) => {
+  // Worst case on a slow phone: the view beacon leaves first (no session cookie yet) and answers last.
+  await page.route("**/api/events", async (route) => {
+    const res = await route.fetch();
+    await new Promise((r) => setTimeout(r, 1000));
+    await route.fulfill({ response: res });
+  });
+  await page.goto("/products/refrigerateur-2-portes-450l-no-frost");
+  await askOnPage(page, "Qu'est-ce que No Frost ?");
+  const sid = (await context.cookies()).find((c) => c.name === "bc_sid")!.value;
+  await expect.poll(async () => (await eventsForSession(sid)).map((e) => e.type).sort()).toEqual(expect.arrayContaining(["ASSISTANT_QUESTION", "PRODUCT_VIEW"]));
+});
+
 test("when the assistant cannot answer, the panel offers a catalogue search", async ({ page }) => {
   await page.route("**/api/assistant", (route) => route.fulfill({ status: 503, body: "" }));
   await page.goto("/products/refrigerateur-2-portes-450l-no-frost");

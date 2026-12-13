@@ -22,7 +22,7 @@ async function signIn(page: Page, path = "/admin/products") {
 
 test.describe("read-only (all devices)", () => {
   test("admin pages need a session; the login returns to the page asked for", async ({ page, request }) => {
-    for (const path of ["/admin", "/admin/products", `/admin/products/${LAMP.id}`, "/admin/qr", "/admin/demandes", `/admin/qr/${demoQrCode("BC-0034")}/svg`]) {
+    for (const path of ["/admin", "/admin/products", `/admin/products/${LAMP.id}`, "/admin/qr", "/admin/demandes", "/admin/diagnostic", `/admin/qr/${demoQrCode("BC-0034")}/svg`]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(307);
       expect(res.headers().location, path).toMatch(/\/admin\/login/);
@@ -47,6 +47,22 @@ test.describe("read-only (all devices)", () => {
     await expect(page).toHaveURL(/\/admin\/login$/);
     await page.goto("/admin/products");
     await expect(page).toHaveURL(/\/admin\/login/);
+  });
+
+  test("the diagnostic page shows the configuration without any secret", async ({ page }) => {
+    await signIn(page, "/admin/diagnostic");
+    await expect(page.getByRole("heading", { level: 1, name: "Diagnostic" })).toBeVisible();
+    const assistant = page.getByRole("region", { name: "Assistant" });
+    await expect(assistant).toContainText(/Mode démo|Assistant IA/);
+    await expect(assistant).toContainText(/présente|absente sur ce déploiement/);
+    await expect(page.getByRole("region", { name: "Base de données" })).toContainText(/sslmode|aucun/);
+    const html = await page.content();
+    for (const secret of [process.env.GEMINI_API_KEY, process.env.DATABASE_URL, process.env.ADMIN_PASSWORD, process.env.ADMIN_SESSION_SECRET].filter((v): v is string => !!v && v.length > 8))
+      expect(html).not.toContain(secret);
+    // The Gemini test is only offered when a key is present (not clicked here: it would use the API quota).
+    const button = page.getByRole("button", { name: "Tester Gemini" });
+    if (process.env.GEMINI_API_KEY) await expect(button).toBeEnabled();
+    else await expect(button).toBeDisabled();
   });
 
   test("a wrong password gets one generic message, and guessing is slowed down", async ({ browser }) => {

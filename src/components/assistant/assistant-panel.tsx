@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { Tag } from "@/components/ui/tag";
 import { fetchJson, requestErrorMessage } from "@/lib/client/fetch-json";
+import { tracksSettled } from "@/lib/client/track";
 import { QUESTION_MAX, type AssistantAnswer } from "@/lib/assistant/types";
 
 type Exchange = { id: number; question: string } & ({ state: "pending" } | { state: "done"; answer: AssistantAnswer } | { state: "error"; message: string });
@@ -51,6 +52,8 @@ export function AssistantPanel({
     setExchanges((list) => [...list, { id, question: q, state: "pending" as const }].slice(-MAX_SHOWN));
     const settle = (e: Exchange) => setExchanges((list) => list.map((x) => (x.id === id ? e : x)));
     try {
+      // Same anonymous session as the page view being recorded (see tracksSettled).
+      await tracksSettled();
       const answer = await fetchJson<AssistantAnswer>("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

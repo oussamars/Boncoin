@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { answerDemo } from "@/lib/assistant/demo";
 import { answerWithGemini, DEFAULT_GEMINI_MODEL } from "@/lib/assistant/gemini";
-import { assistantMode } from "@/lib/assistant/mode";
+import { assistantStatus } from "@/lib/assistant/mode";
 import type { AssistantAnswer } from "@/lib/assistant/types";
 import { loadContext } from "@/lib/assistant/context";
 import { QUESTION_MAX } from "@/lib/assistant/types";
@@ -44,8 +44,11 @@ export async function POST(request: NextRequest) {
   const demo = () => answerDemo({ question, product: context.product, query: query ?? null, filtered: !!filtered, docs: context.docs, search: context.search });
   let answer: AssistantAnswer;
   let answeredBy = "demo";
+  let detail = "";
+  const started = performance.now();
+  const status = assistantStatus();
   // Gemini is used within its own limits (per address, then for the whole server); beyond them, demo mode answers.
-  const ia = assistantMode() === "ia";
+  const ia = status.mode === "ia";
   const iaAllowed = ia && limitRequest("assistantIa", request.headers).allowed && limitGlobal("assistantIaGlobal").allowed;
   if (ia && !iaAllowed) {
     answer = await demo();
@@ -53,21 +56,25 @@ export async function POST(request: NextRequest) {
     answeredBy = "demo-fallback:busy";
   } else if (iaAllowed) {
     const outcome = await answerWithGemini({ question, product: context.product, query: query ?? null }, context, {
-      apiKey: process.env.GEMINI_API_KEY!,
-      model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+      apiKey: process.env.GEMINI_API_KEY!.trim(),
+      model: status.model || DEFAULT_GEMINI_MODEL,
       signal: AbortSignal.timeout(15_000),
     }).catch((err: unknown) => ({ ok: false as const, reason: err instanceof Error && err.name === "TimeoutError" ? "timeout" : "error" }));
     if (outcome.ok) {
       answer = outcome.answer;
       answeredBy = "ia";
     } else {
-      // Logged without the question (not stored anywhere).
-      console.warn("[assistant] Gemini answer not used:", outcome.reason, "detail" in outcome ? (outcome.detail ?? "") : "");
+      detail = "detail" in outcome ? (outcome.detail ?? "") : "";
       answer = await demo();
       answer.paragraphs.unshift("L'assistant IA n'a pas pu répondre de façon fiable : voici la réponse du mode démo.");
       answeredBy = `demo-fallback:${outcome.reason}`;
     }
   } else answer = await demo();
+
+  // One line per question for production diagnosis: never the question, the key or personal data.
+  const line = `[assistant] mode=${status.mode} key=${status.keyPresent ? "present" : "missing"} forced=${status.forced} gemini=${iaAllowed ? "called" : "skipped"} answeredBy=${answeredBy} ms=${Math.round(performance.now() - started)}${detail ? ` detail=${detail}` : ""}`;
+  if (answeredBy.startsWith("demo-fallback")) console.warn(line);
+  else console.info(line);
 
   const previous = request.cookies.get(SESSION_COOKIE)?.value;
   const sessionId = previous && UUID.test(previous) ? previous : randomUUID();

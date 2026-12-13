@@ -9,6 +9,7 @@ const items = [
   { href: "/admin/qr", label: "Étiquettes QR" },
   { href: "/admin/demandes", label: "Demandes" },
   { href: "/admin/analytics", label: "Statistiques" },
+  { href: "/admin/diagnostic", label: "Diagnostic" },
 ];
 
 /** Links, with the current section marked once the URL is known (the fallback has no marking). */
