@@ -22,7 +22,7 @@ async function signIn(page: Page, path = "/admin/products") {
 
 test.describe("read-only (all devices)", () => {
   test("admin pages need a session; the login returns to the page asked for", async ({ page, request }) => {
-    for (const path of ["/admin", "/admin/products", `/admin/products/${LAMP.id}`, "/admin/qr", `/admin/qr/${demoQrCode("BC-0034")}/svg`]) {
+    for (const path of ["/admin", "/admin/products", `/admin/products/${LAMP.id}`, "/admin/qr", "/admin/demandes", `/admin/qr/${demoQrCode("BC-0034")}/svg`]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(307);
       expect(res.headers().location, path).toMatch(/\/admin\/login/);
@@ -33,6 +33,13 @@ test.describe("read-only (all devices)", () => {
 
     await signIn(page, `/admin/products/${LAMP.id}`);
     await expect(page).toHaveURL(`/admin/products/${LAMP.id}`);
+    // The admin header fits on phones too (no sideways scrolling).
+    for (const path of ["/admin/products", "/admin/qr", "/admin/demandes", "/admin/analytics"]) {
+      await page.goto(path);
+      await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
+      expect(await page.evaluate("document.documentElement.scrollWidth - innerWidth"), path).toBeLessThanOrEqual(0);
+    }
+    await page.goto(`/admin/products/${LAMP.id}`);
     await expect(page.getByRole("heading", { level: 1, name: LAMP.title })).toBeVisible();
     await page.goto("/admin/products?q=rotin");
     await expect(page.getByRole("link", { name: LAMP.title })).toBeVisible();
@@ -157,5 +164,31 @@ test.describe("changes (desktop only, in order)", () => {
     } finally {
       await deleteLabel(code);
     }
+  });
+
+  test("seller requests: the queue shows a store-mode request, and marking it handled moves it", async ({ page, browser }) => {
+    // A shopper in store mode, on a device of their own.
+    const shopper = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `203.0.113.${(process.pid % 200) + 30}` } });
+    const phone = await shopper.newPage();
+    await phone.goto(`/q/${demoQrCode(LAMP.sku)}`);
+    await expect(phone.getByRole("heading", { level: 1, name: LAMP.title })).toBeVisible();
+    const ask = phone.getByRole("button", { name: "Demander un vendeur" });
+    await ask.evaluate((el) => new Promise<void>((resolve) => {
+      const check = () => (Object.keys(el).some((k) => k.startsWith("__reactProps")) ? resolve() : setTimeout(check, 50));
+      check();
+    }));
+    await ask.click();
+    await phone.getByRole("dialog", { name: "Demander un vendeur" }).getByRole("button", { name: "Envoyer la demande" }).click();
+    await expect(phone.getByRole("status").filter({ hasText: "Demande ajoutée" })).toBeVisible();
+    await shopper.close();
+
+    await signIn(page, "/admin/demandes");
+    await expect(page.getByRole("heading", { level: 1, name: "Demandes de vendeur" })).toBeVisible();
+    const pending = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: LAMP.title }) });
+    await expect(pending.first()).toContainText(LAMP.sku);
+    const before = await pending.count();
+    await pending.first().getByRole("button", { name: /Marquer comme traitée/ }).click();
+    await expect(pending).toHaveCount(before - 1);
+    await expect(page.getByRole("heading", { name: "Traitées récemment" })).toBeVisible();
   });
 });

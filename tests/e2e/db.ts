@@ -90,3 +90,14 @@ export async function activeProductIds(ids: string[]): Promise<string[]> {
   const { rows } = await pool.query(`SELECT id FROM "Product" WHERE id = ANY($1) AND status = 'ACTIVE'`, [ids]);
   return rows.map((r) => r.id);
 }
+
+/** "Demander un vendeur" requests of one anonymous session. */
+export async function assistanceFor(sessionId: string): Promise<{ id: string; productId: string; status: string }[]> {
+  const { rows } = await pool.query(`SELECT id, "productId", status FROM "AssistanceRequest" WHERE "sessionId" = $1 ORDER BY "createdAt"`, [sessionId]);
+  return rows;
+}
+
+export async function assistanceEventsFor(sessionId: string): Promise<number> {
+  const { rows } = await pool.query(`SELECT count(*)::int AS n FROM "Event" WHERE type = 'ASSISTANCE_REQUEST' AND "sessionId" = $1`, [sessionId]);
+  return rows[0].n;
+}

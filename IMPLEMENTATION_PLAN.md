@@ -81,7 +81,7 @@ an evidence-log entry, and a commit block for the user.
 | T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☑ T9a demo mode 2026-12-12 · T9b Gemini 2026-12-13 |
 | T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☑ 2026-12-13 |
 | T11a | Performance pass, iOS input zoom, 404 decision, README, presentation script | measured vitals, docs match the app | ☑ 2026-12-13 |
-| T11b | Brief gaps found in the T11a audit: "request a salesperson" (demo-only queue with explicit confirmation), FR/AR dictionary + RTL layout preparation | brief §7 and §1 | ☐ |
+| T11b | Brief gaps found in the T11a audit: "request a salesperson" (demo-only queue with explicit confirmation), FR/AR dictionary + RTL layout preparation | brief §7 and §1 | ◐ salesperson request ☑ 2026-12-13 · RTL ☐ |
 | T11c | Vercel + Neon deploy, printed QR on a real phone (needs the owner's accounts) | brief definition of done on the HTTPS preview | ☐ |
 
 **User actions:** T6 demo admin password in `.env` · T9 Gemini key · T11 Vercel + Neon accounts and the phone scan.
@@ -364,4 +364,27 @@ may run as a separate function. Decision: keep the documented behaviour (the URL
 
 **Audit findings for T11b.** The brief's "request a salesperson" feature is missing from the app and from the earlier plan. RTL preparation needs
 the about 890 physical left/right utility classes converted to logical ones.
+
+### 2026-12-13 · T11b (part 1) "Demander un vendeur" and the owner deployment guide
+| Check | Command | Result |
+|---|---|---|
+| Lint / types / unit | `npm run lint`, `npm run typecheck`, `npm test` | 0 problems / pass / 140/140 (new `qr-url.test.ts`: label address guard, incl. `[::1]` and `0.0.0.0`) |
+| E2E | `npm run test:e2e:prod` (twice) | 216 pass, 24 skipped by design, 0 server errors |
+| Stress | `E2E_PROD=1 npx playwright test store-mode admin -g "vendeur\|seller\|need a session" --repeat-each=3 --workers=1` | 21/21 |
+| Concurrency | 5 simultaneous `requestAssistance` calls for one device and product (tsx script against the dev DB) | with the advisory lock: 1 row, 1 event (`created,already×4`); the same code without the lock: 5 rows, 5 events |
+| Code review | `/code-review medium` | 4 findings, all fixed: duplicate rows under concurrent posts (fixed with a per device+product `pg_advisory_xact_lock`), rate limit too low for phones sharing the shop's Wi-Fi (10 → 60/min; duplicates are already refused per device), IPv6 loopback not caught by the label guard, admin nav overflowing by 81 px at 360 (now wraps; e2e checks 4 admin pages for sideways scroll on phones) |
+| Screenshots | 360/390/768/1440 | confirmation dialog and result message; admin queue and nav; 0 overflow |
+
+**Feature (brief §7: "Request salesperson: demo-only queue… with explicit confirmation, not a false notification").**
+- **Where:** only in store mode, in the store panel of a product page.
+- **Confirmation:** a native `<dialog>` that opens before hydration states that the request joins a demo queue shown in the admin, that no salesperson is notified, and that in the shop one should ask at the front desk. No personal data is asked for or stored.
+- **Server action:** Zod and a rate limit; refused outside real store mode. It inserts one `AssistanceRequest` and the `ASSISTANCE_REQUEST` event in a single transaction, and only once per device and product every 10 minutes ("déjà dans la file").
+- **Admin:** `/admin/demandes` lists the queue (open requests oldest first, with the product's zone in that store), with "Marquer comme traitée". The statistics page gains a "Demandes de vendeur" tile (a brief §11 pilot metric).
+
+**Label address guard.** In a production build, `/admin/qr` and the print sheet show "N'imprimez pas encore" when
+`NEXT_PUBLIC_SITE_URL` is missing, invalid or local, so nobody prints labels a phone cannot open.
+
+**Owner guide.** `docs/GUIDE_DEPLOYMENT.md` gives the step-by-step deployment (Neon, then Vercel, then the public address), the
+smoke checks, and the real-phone QR checklist (brief Milestone 3). It is written to be followed alone or with an AI. It
+never asks for a secret in a chat, and it keeps the admin password out of Vercel (only its hash is in the database).
 

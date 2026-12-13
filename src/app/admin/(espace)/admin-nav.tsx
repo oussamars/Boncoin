@@ -7,6 +7,7 @@ import { cx } from "@/components/ui/cx";
 const items = [
   { href: "/admin/products", label: "Produits" },
   { href: "/admin/qr", label: "Étiquettes QR" },
+  { href: "/admin/demandes", label: "Demandes" },
   { href: "/admin/analytics", label: "Statistiques" },
 ];
 
@@ -25,8 +26,9 @@ function CurrentNav() {
 
 function NavList({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Administration">
-      <ul className="flex gap-1">
+    <nav aria-label="Administration" className="max-sm:w-full">
+      {/* Wraps on phones (4 sections do not fit in 328 px); labels never break inside. */}
+      <ul className="flex flex-wrap gap-1">
         {items.map((i) => {
           const current = !!pathname?.startsWith(i.href);
           return (
@@ -34,7 +36,7 @@ function NavList({ pathname }: { pathname: string | null }) {
               <Link
                 href={i.href}
                 aria-current={current ? "page" : undefined}
-                className={cx("inline-flex min-h-11 items-center rounded-(--radius-control) px-3 font-medium hover:bg-sand", current && "bg-sand font-semibold")}
+                className={cx("inline-flex min-h-11 items-center rounded-(--radius-control) px-3 font-medium whitespace-nowrap hover:bg-sand", current && "bg-sand font-semibold")}
               >
                 {i.label}
               </Link>

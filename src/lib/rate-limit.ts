@@ -34,6 +34,9 @@ export const RATE_RULES = {
   assistantIaGlobal: { limit: 30, windowMs: 60_000 },
   // Demo orders: a few per person; a shop's shared address stays well below this.
   checkout: { limit: 30, windowMs: 60_000 },
+  // "Demander un vendeur" (store mode, demo queue). Phones on the shop's Wi-Fi share one address; duplicates are
+  // already refused per device and product, so this only stops floods.
+  assistance: { limit: 60, windowMs: 60_000 },
   // Password guessing: a handful of tries per minute and address.
   adminLogin: { limit: 10, windowMs: 60_000 },
   adminWrite: { limit: 300, windowMs: 60_000 },

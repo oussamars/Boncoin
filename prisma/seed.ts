@@ -65,6 +65,7 @@ function validate() {
 }
 
 async function wipe() {
+  await prisma.assistanceRequest.deleteMany();
   await prisma.event.deleteMany();
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();

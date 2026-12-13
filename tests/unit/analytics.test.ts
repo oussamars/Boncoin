@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePeriod, summarize, topProducts } from "@/lib/analytics/summary";
+import { METRICS, parsePeriod, summarize, topProducts } from "@/lib/analytics/summary";
 
 describe("periods", () => {
   it("defaults to 7 days and ignores unknown values", () => {
@@ -30,7 +30,7 @@ describe("summarize", () => {
   it("shows every metric at zero when nothing was recorded", () => {
     const s = summarize([]);
     expect(s.events).toBe(0);
-    expect(s.metrics.map((m) => m.total.events)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(s.metrics.map((m) => m.total.events)).toEqual(METRICS.map(() => 0));
   });
 });
 

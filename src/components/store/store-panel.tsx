@@ -5,6 +5,7 @@ import { hasPriceRange } from "@/lib/catalog/compare";
 import type { ProductCardData, ProductDetailData } from "@/lib/catalog/types";
 import { formatPrice } from "@/lib/money";
 import { getStoreMode } from "@/lib/store-mode";
+import { AssistanceRequest } from "./assistance-request";
 
 /** Close models to compare with, on sale in the shop (demo stock): the next one up first, then similar prices. */
 function compareCandidates(product: ProductDetailData) {
@@ -79,6 +80,7 @@ export async function StorePanel({ product }: { product: ProductDetailData }) {
         <MessageCircleQuestion aria-hidden size={16} />
         Poser une question sur ce produit
       </a>
+      <AssistanceRequest productId={product.id} productTitle={product.title} />
       <p className="mt-3 text-sm text-muted">Votre panier et vos favoris vous suivent : vous pouvez aussi finir plus tard, en ligne.</p>
     </section>
   );

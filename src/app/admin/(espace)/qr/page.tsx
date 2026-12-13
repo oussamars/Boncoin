@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { listLabels } from "@/lib/qr/admin";
 import { shortLabelUrl } from "@/lib/qr/url";
 import { toggleLabelAction } from "./actions";
+import { LabelAddressWarning } from "./address-warning";
 import { CreateLabelForm, RemapForm } from "./label-forms";
 
 export const metadata: Metadata = { title: "Étiquettes QR" };
@@ -33,6 +34,7 @@ async function Labels({ searchParams }: { searchParams: PageProps<"/admin/qr">["
         Chaque étiquette ouvre la fiche du produit en mode magasin. Une étiquette garde son code imprimé : on peut la réaffecter à un autre produit ou la
         désactiver sans la réimprimer. Les scans sont des passages enregistrés, pas des personnes distinctes.
       </p>
+      <LabelAddressWarning />
 
       <div className="mt-6 grid gap-6 rounded-(--radius-frame) border border-line bg-white p-5 lg:grid-cols-2">
         <CreateLabelForm />

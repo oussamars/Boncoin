@@ -28,7 +28,10 @@ export function Frame({ image, label, sizes, ratio = "4/5", priority, className,
           alt={image.alt}
           fill
           sizes={sizes}
-          priority={priority}
+          // Next 16: `priority` is deprecated. Above-the-fold photos are preloaded, eager and fetched first.
+          preload={priority}
+          loading={priority ? "eager" : undefined}
+          fetchPriority={priority ? "high" : undefined}
           className={cx("object-cover", imgClassName)}
         />
       ) : (

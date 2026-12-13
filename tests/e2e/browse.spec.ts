@@ -94,3 +94,18 @@ test("mobile: the category sheet opens and closes before JavaScript runs (native
   await expect(sheet).toBeHidden();
   await context.close();
 });
+
+test("phones: every form field is at least 16 px, so iOS Safari does not zoom on focus", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "Phone layout");
+  const pages = ["/", "/search?q=frigo", "/categories/refrigerateurs", "/products/refrigerateur-retro-260l", "/scanner", "/checkout", "/admin/login"];
+  const small: string[] = [];
+  for (const path of pages) {
+    await page.goto(path);
+    await page.locator("main").waitFor();
+    const found: string[] = await page.evaluate(`[...document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea")]
+      .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16)
+      .map((el) => (el.id || el.name || el.tagName) + " " + getComputedStyle(el).fontSize)`);
+    small.push(...found.map((f) => `${path}: ${f}`));
+  }
+  expect(small).toEqual([]);
+});

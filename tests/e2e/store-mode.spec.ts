@@ -1,6 +1,7 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 import { demoQrCode, RETIRED_DEMO_LABEL } from "../../src/lib/qr/demo-codes";
-import { productSlug, scansFor, setProductSlug, setProductStatus } from "./db";
+import { assistanceEventsFor, assistanceFor, productSlug, scansFor, setProductSlug, setProductStatus } from "./db";
 
 const expect = baseExpect.configure({ timeout: 10_000 });
 const FRIDGE = { sku: "BC-0034", slug: "refrigerateur-2-portes-450l-no-frost", title: "Réfrigérateur 2 portes 450 L No Frost" };
@@ -195,3 +196,50 @@ test.describe("in-page camera scanner", () => {
     await expect(page.getByRole("button", { name: "Scanner avec la caméra" })).toHaveCount(0);
   });
 });
+
+test.describe("demander un vendeur", () => {
+  let address = 0;
+  test.beforeEach(async ({ context }) => {
+    await context.setExtraHTTPHeaders({ "x-forwarded-for": `203.0.113.${((process.pid * 13 + ++address * 17) % 250) + 1}` });
+  });
+
+  test("is offered in store mode only", async ({ page }) => {
+    await page.goto(`/products/${FRIDGE.slug}`);
+    await expect(page.getByRole("heading", { level: 1, name: FRIDGE.title })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Demander un vendeur" })).toHaveCount(0);
+  });
+
+  test("an explicit demo confirmation, one queued request, no duplicate", async ({ page, context }) => {
+    await page.goto(`/q/${code}`);
+    await hydrated(page, "Demander un vendeur");
+    await page.getByRole("button", { name: "Demander un vendeur" }).click();
+    const dialog = page.getByRole("dialog", { name: "Demander un vendeur" });
+    await expect(dialog).toContainText(FRIDGE.title);
+    await expect(dialog).toContainText("Aucun vendeur n'est réellement prévenu");
+    const { violations } = await new AxeBuilder({ page }).include("#assistance-dialog").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(violations.filter((v) => v.impact !== "minor").map((v) => v.id)).toEqual([]);
+
+    // Cancelling sends nothing.
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+    await expect(dialog).toBeHidden();
+    const sid = (await context.cookies()).find((c) => c.name === "bc_sid")!.value;
+    expect(await assistanceFor(sid)).toHaveLength(0);
+
+    await page.getByRole("button", { name: "Demander un vendeur" }).click();
+    await dialog.getByRole("button", { name: "Envoyer la demande" }).click();
+    const status = page.getByRole("status").filter({ hasText: "file de démonstration" });
+    await expect(status).toContainText("Demande ajoutée à");
+    await expect(status).toContainText("Aucun vendeur n'est réellement prévenu");
+    await expect(dialog).toBeHidden();
+
+    // Asking again for the same product: told it is already queued, nothing duplicated.
+    await page.getByRole("button", { name: "Demander un vendeur" }).click();
+    await dialog.getByRole("button", { name: "Envoyer la demande" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "déjà dans la file" })).toBeVisible();
+    const rows = await assistanceFor(sid);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ productId: "p_bc0034", status: "OPEN" });
+    expect(await assistanceEventsFor(sid)).toBe(1);
+  });
+});
+

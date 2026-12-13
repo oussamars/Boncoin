@@ -1,3 +1,4 @@
+import { LabelAddressWarning } from "../address-warning";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -38,6 +39,7 @@ async function Sheet({ searchParams }: { searchParams: PageProps<"/admin/qr/impr
         {labels.length} étiquette{labels.length > 1 ? "s" : ""} à imprimer
       </h1>
       <p className="mt-1 text-[0.9375rem] text-muted print:hidden">Format conseillé : A4, échelle 100 %. Testez un scan sur papier avant d&apos;imprimer en série.</p>
+      <LabelAddressWarning />
       {labels.length === 0 ? (
         <p className="mt-4 rounded-(--radius-frame) bg-sand p-5 text-muted">Aucune étiquette active pour un produit en vente.</p>
       ) : (

@@ -3,7 +3,9 @@ import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
-  subsets: ["latin", "latin-ext"],
+  // Google's "latin" subset already covers French (é, è, ç, œ, «», narrow no-break space); latin-ext was 52 KB more
+  // on every first visit.
+  subsets: ["latin"],
   axes: ["opsz", "wdth"],
   display: "swap",
   variable: "--font-bricolage",

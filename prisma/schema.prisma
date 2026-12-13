@@ -67,66 +67,67 @@ enum OrderStatus {
 }
 
 model Category {
-  id          String     @id @default(cuid())
-  slug        String     @unique
-  name        String
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  name         String
   /// Short customer-facing description for listing pages.
-  description String?
+  description  String?
   /// Key into attribute definitions (src/lib/catalog/attributes.ts), e.g. "fridge", "mirror".
   attributeSet String?
-  sortOrder   Int        @default(0)
-  imageUrl    String?
-  imageAlt    String?
-  imageCredit Json?
-  isPro       Boolean    @default(false)
-  parentId    String?
-  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children    Category[] @relation("CategoryTree")
-  products    ProductCategory[]
-  primaryFor  Product[]  @relation("PrimaryCategory")
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  sortOrder    Int               @default(0)
+  imageUrl     String?
+  imageAlt     String?
+  imageCredit  Json?
+  isPro        Boolean           @default(false)
+  parentId     String?
+  parent       Category?         @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[]        @relation("CategoryTree")
+  products     ProductCategory[]
+  primaryFor   Product[]         @relation("PrimaryCategory")
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   @@index([parentId, sortOrder])
 }
 
 model Product {
-  id                String          @id @default(cuid())
-  slug              String          @unique
-  sku               String          @unique
+  id                String              @id @default(cuid())
+  slug              String              @unique
+  sku               String              @unique
   brand             String?
   title             String
   /// One-line customer summary shown under the title.
   subtitle          String?
   description       String
-  status            ProductStatus   @default(ACTIVE)
+  status            ProductStatus       @default(ACTIVE)
   priceMinor        Int
   compareAtMinor    Int?
-  currency          String          @default("MAD")
+  currency          String              @default("MAD")
   /// Category-specific attributes validated by attribute definitions. null values = unknown.
-  attributes        Json            @default("{}")
+  attributes        Json                @default("{}")
   /// Extra search keywords (synonyms are handled by the search engine, not here).
   tags              String[]
-  isPro             Boolean         @default(false)
-  source            ProductSource   @default(DEMO)
+  isPro             Boolean             @default(false)
+  source            ProductSource       @default(DEMO)
   sourceRef         String?
-  isDemo            Boolean         @default(true)
+  isDemo            Boolean             @default(true)
   /// Shown in "Nouveautés" while set and in the future.
   newUntil          DateTime?
   primaryCategoryId String
-  primaryCategory   Category        @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id])
+  primaryCategory   Category            @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id])
   categories        ProductCategory[]
   images            ProductImage[]
   variants          Variant[]
   locations         ProductLocation[]
-  related           RelatedProduct[] @relation("RelatedFrom")
-  relatedTo         RelatedProduct[] @relation("RelatedTo")
+  related           RelatedProduct[]    @relation("RelatedFrom")
+  relatedTo         RelatedProduct[]    @relation("RelatedTo")
   collections       CollectionProduct[]
   qrCodes           QRCode[]
   events            Event[]
+  assistance        AssistanceRequest[]
   orderItems        OrderItem[]
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
 
   @@index([status, primaryCategoryId])
   @@index([newUntil])
@@ -177,17 +178,18 @@ model Variant {
 }
 
 model Store {
-  id        String            @id @default(cuid())
-  slug      String            @unique
-  name      String
-  address   String
-  city      String
-  phones    String[]
+  id         String              @id @default(cuid())
+  slug       String              @unique
+  name       String
+  address    String
+  city       String
+  phones     String[]
   /// Fields here come only from verified public sources (see brief §1).
-  verified  Boolean           @default(false)
-  inventory Inventory[]
-  locations ProductLocation[]
-  qrCodes   QRCode[]
+  verified   Boolean             @default(false)
+  inventory  Inventory[]
+  locations  ProductLocation[]
+  qrCodes    QRCode[]
+  assistance AssistanceRequest[]
 }
 
 model Inventory {
@@ -267,6 +269,28 @@ model QRCode {
 }
 
 /// Privacy-minimised analytics: no IP, no user agent, no fingerprint. sessionId is an anonymous short-lived id.
+enum AssistanceStatus {
+  OPEN
+  DONE
+}
+
+/// "Demander un vendeur" in store mode: a demo-only queue shown in the admin. Nobody is notified for real.
+/// No personal data: the anonymous session id only serves to avoid duplicate requests.
+model AssistanceRequest {
+  id        String           @id @default(cuid())
+  productId String
+  storeId   String
+  sessionId String
+  status    AssistanceStatus @default(OPEN)
+  createdAt DateTime         @default(now())
+  handledAt DateTime?
+  product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store     Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([sessionId, productId, createdAt])
+}
+
 model Event {
   id        String       @id @default(cuid())
   type      EventType
