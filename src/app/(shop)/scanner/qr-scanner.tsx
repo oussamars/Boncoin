@@ -27,6 +27,7 @@ export function QrScanner() {
   const [state, setState] = useState<"idle" | "starting" | "scanning" | "opening">("idle");
   const [message, setMessage] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const decoder = useRef<QrDecoder | null>(null);
   // Each start gets a number; stopping or leaving bumps it, so a camera that answers late is shut at once.
@@ -38,6 +39,13 @@ export function QrScanner() {
     stream.current = null;
   };
   useEffect(() => stop, []);
+
+  // On a phone the preview sits below the fold: bring it to the middle of the screen as soon as the camera starts.
+  useEffect(() => {
+    if (state !== "starting") return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    preview.current?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+  }, [state]);
 
   // Leaving the tab or the page releases the camera (on iPhone the camera indicator would otherwise stay on).
   useEffect(() => {
@@ -135,7 +143,7 @@ export function QrScanner() {
   const active = state === "scanning" || state === "starting";
   return (
     <div className="mt-4">
-      <div className={active || state === "opening" ? "relative mb-3 max-w-sm overflow-hidden rounded-(--radius-frame) bg-ink" : "hidden"}>
+      <div ref={preview} className={active || state === "opening" ? "relative mb-3 max-w-sm overflow-hidden rounded-(--radius-frame) bg-ink" : "hidden"}>
         {/* Muted, inline: required for autoplay on phones. Decorative: the result is announced below. */}
         <video ref={video} muted playsInline aria-hidden className="aspect-square w-full object-cover" />
         <span aria-hidden className="pointer-events-none absolute inset-[18%] rounded-(--radius-frame) border-2 border-yellow" />

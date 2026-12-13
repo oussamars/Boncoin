@@ -260,6 +260,36 @@ test.describe("in-page camera scanner", () => {
     await expect(page.getByRole("button", { name: "Scanner avec la caméra" })).toBeVisible();
   });
 
+  test("phones: starting the camera brings the preview to the middle of the screen", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile", "Phone layout");
+    await page.addInitScript(`
+      window.BarcodeDetector = class {
+        static async getSupportedFormats() { return ["qr_code"]; }
+        async detect() { return []; }
+      };
+      navigator.mediaDevices.getUserMedia = async () => {
+        await new Promise((r) => setTimeout(r, 1500)); // the permission prompt
+        const c = document.createElement("canvas"); c.width = 64; c.height = 64; c.getContext("2d").fillRect(0, 0, 64, 64);
+        return c.captureStream(5);
+      };
+    `);
+    await page.goto("/scanner");
+    await hydrated(page, "Scanner avec la caméra");
+    expect(await page.evaluate("scrollY")).toBe(0);
+    await page.getByRole("button", { name: "Scanner avec la caméra" }).click();
+    // Already in view while the camera is still starting, clear of the sticky header and the bottom bar.
+    const frame = page.locator("video").locator("..");
+    await expect
+      .poll(async () => {
+        const box = (await frame.boundingBox())!;
+        const header = (await page.locator("header").first().boundingBox())!;
+        const bar = (await page.getByRole("navigation", { name: "Navigation principale" }).boundingBox())!;
+        return box.y >= header.y + header.height && box.y + box.height <= bar.y;
+      })
+      .toBe(true);
+    await expect(page.getByRole("button", { name: "Arrêter la caméra" })).toBeVisible();
+  });
+
   test("a browser without any camera API gets the phone camera and typing alternatives", async ({ page }) => {
     await page.addInitScript(`delete window.BarcodeDetector; Object.defineProperty(navigator, "mediaDevices", { value: undefined });`);
     await page.goto("/scanner");
