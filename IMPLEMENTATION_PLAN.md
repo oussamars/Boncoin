@@ -79,7 +79,7 @@ an evidence-log entry, and a commit block for the user.
 | T7 | Demo checkout: pickup/delivery form, transactional order with stock check, `/order/[id]` | happy path, invalid form, stock change, tampering | ☑ 2026-12-12 |
 | T8 | Events + `/admin/analytics`: real counts, events vs sessions, dedupe | actions increment counts, no PII | ☑ 2026-12-12 |
 | T9 | Assistant: deterministic tools, rule-based "Mode démo", then Gemini adapter (needs `GEMINI_API_KEY`) | brief §10 M4 cases, zero invented items | ☑ T9a demo mode 2026-12-12 · T9b Gemini 2026-12-13 |
-| T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☐ |
+| T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☑ 2026-12-13 (Unsplash reporting finishes with hourly re-runs) |
 | T11 | Vercel + Neon deploy, printed QR on a real phone, Lighthouse/a11y pass, FR/AR dictionary + RTL check, README, presentation script | brief definition of done on the HTTPS preview | ☐ |
 
 **User actions:** T6 demo admin password in `.env` · T9 Gemini key · T11 Vercel + Neon accounts and the phone scan.
@@ -292,4 +292,38 @@ search. Next: T9b, a Gemini adapter using the same tools, with this mode as fall
 **Findings during live tests:** `mode: "NONE"` (plain text without tools) made Gemini invent a market overview
 naming real retailers, so it is never used: every turn is a tool call. Forcing `reply` while the model still wants to search
 can produce an empty `MAX_TOKENS` answer, so it is applied only to the last allowed request, and the fallback covers it.
+
+### 2026-12-13 · T10 Photos, compliance, mobile hero, copy
+| Check | Command | Result |
+|---|---|---|
+| Lint / types / unit | `npm run lint`, `npm run typecheck`, `npm test` | 0 problems / pass / 138/138 |
+| E2E | `npm run test:e2e:prod` (twice) | 210 pass, 22 skipped by design, 0 server errors |
+| Flaky test root cause | `E2E_PROD=1 npx playwright test browse --repeat-each=10 --project=mobile` (×3) | 180/180, previously about 1 failure in 10 |
+| Code review | `/code-review medium` (twice) | 1 finding (hero focus order did not follow the new visual order), fixed by reordering the DOM; then 0 |
+| Screenshots | scripted, 360/390/768/1440 | hero photo starts at 292 px on phones (was 627–653 px, below the first screen); desktop pixel-identical; 0 overflow |
+
+**Photos.** Third Unsplash pass (`scripts/images/search.ts --retry`: 2 new queries × 11 products, contact sheets, full-size checks for logos):
+1 accepted (generic flap shoe cabinet), 10 still on honest placeholders. Reasons are recorded in `scripts/images/selections.ts`:
+- visible brands: Philips and Ninja air fryers, a Mirka sander, welders shown with brand names and a person in an advertising pose,
+  water heaters;
+- wrong product type: only mains floodlights for the solar light, only front-loaders for the top-load washer, only
+  wooden hot tubs for the inflatable spa.
+
+70/80 products now have photos, and `/credits` lists all 80 photos in use.
+
+**Unsplash download tracking.** `scripts/images/track-downloads.ts` calls each used photo's `download_location` (API guideline). It can be resumed, never
+prints the key, checks the host and stops before the hourly quota. Reported photos are logged with a timestamp in
+`scripts/images/download-log.json` (committed): 27/80 on the first run. Re-run it hourly until it prints "All photos used are reported".
+
+**Mobile hero.** The DOM order is now headline → photo → text and actions, so the photo with its product markers is on the first screen
+and the focus order matches (e2e test). Desktop uses a two-row grid and is unchanged.
+
+**Bug fixed: the category sheet sometimes did not open on mobile.** The bottom bar's Suspense fallback contained its own `<dialog>`,
+and React destroyed it when the bar re-rendered with the current URL: a tap before that did nothing, or the sheet opened and then vanished.
+The sheet now renders once, outside the boundary, and opens with native Invoker Commands (`commandfor` / `command`), so it works
+before hydration. The e2e test opens and closes it with JavaScript disabled.
+
+**Copy.** No English or all-caps labels found. Non-breaking spaces were added before ":" in the assistant intros (a colon wrapped onto
+its own line at 390 px). Known polish item: about 140 other French spaces before `: ? !` are still regular spaces. Changing them is
+deferred because many are inside strings that tests compare exactly.
 

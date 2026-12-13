@@ -665,6 +665,25 @@
         }
       }
     ],
+    "meuble-chaussures-3-abattants": [
+      {
+        "url": "https://images.unsplash.com/photo-1648486777056-cdd173ffb9ee?ixid=M3wxMTYwNzk5fDB8MXxzZWFyY2h8Mnx8bmFycm93JTIwc2hvZSUyMHN0b3JhZ2UlMjBjYWJpbmV0JTIwZW50cnl3YXl8ZW58MXwxfHx8MTc5NzE1ODAxMnww&ixlib=rb-4.1.0",
+        "alt": "Meuble à chaussures 3 abattants, photo d'illustration",
+        "width": 3024,
+        "height": 4032,
+        "color": "#262626",
+        "provenance": {
+          "source": "unsplash",
+          "photoId": "u6nhP5XR1bc",
+          "author": "Sabri Lannu",
+          "authorUrl": "https://unsplash.com/@seventysixstories",
+          "pageUrl": "https://unsplash.com/photos/a-white-cabinet-sitting-next-to-a-blue-trash-can-u6nhP5XR1bc",
+          "license": "Unsplash License",
+          "licenseUrl": "https://unsplash.com/license",
+          "downloadLocation": "https://api.unsplash.com/photos/u6nhP5XR1bc/download?ixid=M3wxMTYwNzk5fDB8MXxzZWFyY2h8Mnx8bmFycm93JTIwc2hvZSUyMHN0b3JhZ2UlMjBjYWJpbmV0JTIwZW50cnl3YXl8ZW58MXwxfHx8MTc5NzE1ODAxMnww"
+        }
+      }
+    ],
     "fontaine-zen-interieur": [
       {
         "url": "https://images.unsplash.com/photo-1650817324403-b07068f301d3?ixid=M3wxMTYwNzk5fDB8MXxzZWFyY2h8M3x8dGFibGV0b3AlMjB3YXRlciUyMGZvdW50YWluJTIwc3RvbmVzfGVufDF8MXx8fDE3OTcwODc4NjZ8MA&ixlib=rb-4.1.0",

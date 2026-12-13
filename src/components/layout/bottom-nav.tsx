@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useRef } from "react";
+import { Suspense } from "react";
 import { Heart, House, LayoutGrid, ScanLine, ShoppingBag } from "lucide-react";
 import type { NavCategory } from "@/lib/catalog/types";
 import { cartCount, useCart, useFavorites } from "@/lib/client/local-store";
@@ -19,26 +19,39 @@ function Badge({ value }: { value: number }) {
   );
 }
 
+/** Native command attributes (not yet in React's types; React passes lowercase attributes through). */
+const SHOW_SHEET = { commandfor: "category-sheet", command: "show-modal" } as Record<string, string>;
+
 /**
  * Mobile bottom navigation (< lg): Accueil / Catégories / Scanner / Favoris / Panier. The current page is marked
  * once the URL is known; before that (fallback) the same links render unmarked.
+ * The category sheet sits outside the Suspense boundary: when the fallback bar is swapped for the current one,
+ * an already open sheet must not be destroyed with it.
  */
 export function BottomNav({ categories }: { categories: NavCategory[] }) {
   return (
-    <Suspense fallback={<BottomNavView categories={categories} pathname={null} />}>
-      <CurrentBottomNav categories={categories} />
-    </Suspense>
+    <>
+      <Suspense fallback={<BottomNavView pathname={null} />}>
+        <CurrentBottomNav />
+      </Suspense>
+      <CategorySheet categories={categories} />
+    </>
   );
 }
 
-function CurrentBottomNav({ categories }: { categories: NavCategory[] }) {
-  return <BottomNavView categories={categories} pathname={usePathname()} />;
+function CurrentBottomNav() {
+  return <BottomNavView pathname={usePathname()} />;
 }
 
-function BottomNavView({ categories, pathname }: { categories: NavCategory[]; pathname: string | null }) {
+/** Fallback for browsers without Invoker Commands (the native attributes open the sheet elsewhere). */
+function openSheet() {
+  const sheet = document.getElementById("category-sheet");
+  if (sheet instanceof HTMLDialogElement && !sheet.open) sheet.showModal();
+}
+
+function BottomNavView({ pathname }: { pathname: string | null }) {
   const favorites = useFavorites();
   const cart = useCart();
-  const sheetRef = useRef<HTMLDialogElement>(null);
   const active = (href: string) => (href === "/" ? pathname === "/" : !!pathname?.startsWith(href));
 
   return (
@@ -57,7 +70,9 @@ function BottomNavView({ categories, pathname }: { categories: NavCategory[]; pa
           <li className="flex flex-1">
             <button
               type="button"
-              onClick={() => sheetRef.current?.showModal()}
+              // Opens natively before hydration (Invoker Commands); onClick covers browsers without them.
+              {...SHOW_SHEET}
+              onClick={openSheet}
               aria-haspopup="dialog"
               className={cx(itemClass, "cursor-pointer", active("/categories") ? "text-navy" : "text-muted")}
             >
@@ -89,7 +104,6 @@ function BottomNavView({ categories, pathname }: { categories: NavCategory[]; pa
           </li>
         </ul>
       </nav>
-      <CategorySheet ref={sheetRef} categories={categories} />
     </>
   );
 }

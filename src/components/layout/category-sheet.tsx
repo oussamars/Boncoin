@@ -1,15 +1,17 @@
 "use client";
 import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
-import type { Ref } from "react";
 import type { NavCategory } from "@/lib/catalog/types";
 
+/** Closes natively before hydration (Invoker Commands, not yet in React's types). */
+const CLOSE = { commandfor: "category-sheet", command: "close" } as Record<string, string>;
+
 /** Native <dialog>: focus trap, Escape and backdrop come for free. Categories as an accordion. */
-export function CategorySheet({ categories, ref }: { categories: NavCategory[]; ref: Ref<HTMLDialogElement> }) {
+export function CategorySheet({ categories }: { categories: NavCategory[] }) {
   const close = (e: React.MouseEvent) => (e.currentTarget.closest("dialog") as HTMLDialogElement | null)?.close();
   return (
     <dialog
-      ref={ref}
+      id="category-sheet"
       aria-labelledby="category-sheet-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
@@ -20,7 +22,7 @@ export function CategorySheet({ categories, ref }: { categories: NavCategory[]; 
         <h2 id="category-sheet-title" className="type-h3">
           Catégories
         </h2>
-        <button type="button" onClick={close} className="flex size-11 cursor-pointer items-center justify-center rounded-(--radius-control) hover:bg-sand">
+        <button type="button" {...CLOSE} onClick={close} className="flex size-11 cursor-pointer items-center justify-center rounded-(--radius-control) hover:bg-sand">
           <X aria-hidden size={22} />
           <span className="sr-only">Fermer</span>
         </button>

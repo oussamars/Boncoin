@@ -51,6 +51,12 @@ export const selections: Record<string, [string, number][]> = {
   "product:lave-vaisselle-12-couverts": [["product:lave-vaisselle-12-couverts", 1]],
   "product:four-encastrable-70l-pyrolyse": [["product:four-encastrable-70l-pyrolyse", 4]],
 
+  // Third pass (2026-12-13, `search.ts --retry`): a generic flap shoe cabinet. Still skipped, placeholders kept on
+  // purpose: air fryers (Philips, Ninja logos), sander (Mirka), welder (brand names and a person in an advertising
+  // pose), water heaters (brand or vintage tanks), solar spotlight (only mains floodlights), top-load washer (only
+  // front-loaders), inflatable spa (only wooden hot tubs).
+  "product:meuble-chaussures-3-abattants": [["retry:meuble-chaussures-3-abattants:1", 1]],
+
   // Second pass (2026-12-12). Skipped on purpose: visible real brands (air fryers, water heaters), or no photo
   // of the right product type (top-load washer, shoe cabinet, inflatable spa, welder, sander, solar spotlight).
   "product:fontaine-zen-interieur": [["product:fontaine-zen-interieur", 2]],

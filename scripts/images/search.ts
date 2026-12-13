@@ -47,6 +47,26 @@ const jobs = [
   ...products.map((p) => ({ key: `product:${p.slug}`, query: p.imageQuery, orientation: "portrait" })),
 ];
 
+/** Third pass (2026-12-13): other wordings for the products still without a suitable photo. Run with --retry. */
+const retry: Record<string, string[]> = {
+  "meuble-chaussures-3-abattants": ["white shoe cabinet hallway", "narrow shoe storage cabinet entryway"],
+  "lave-linge-top-7kg": ["top loading washing machine", "laundry room top load washer"],
+  "friteuse-sans-huile-4l": ["air fryer kitchen counter", "air fryer basket fries"],
+  "friteuse-sans-huile-6l-hublot": ["air fryer window", "black air fryer minimal"],
+  "friteuse-sans-huile-double-8l": ["dual basket air fryer", "air fryer cooking chicken"],
+  "chauffe-eau-electrique-80l": ["electric water heater tank wall", "boiler tank bathroom"],
+  "chauffe-eau-gaz-10l": ["tankless gas water heater", "gas boiler wall mounted"],
+  "projecteur-solaire-exterieur": ["solar flood light wall", "solar powered outdoor light panel"],
+  "spa-gonflable-4-places": ["inflatable hot tub garden", "portable spa backyard"],
+  "poste-soudure-inverter-200a": ["welding machine workshop", "welder arc welding inverter"],
+  "ponceuse-orbitale-300w": ["orbital sander wood", "electric sander sanding wood"],
+};
+if (process.argv.includes("--retry")) {
+  jobs.length = 0;
+  for (const [slug, queries] of Object.entries(retry))
+    queries.forEach((query, i) => jobs.push({ key: `retry:${slug}:${i}`, query, orientation: "portrait" }));
+}
+
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
 
 /** The subset of the Unsplash photo object this script reads. */

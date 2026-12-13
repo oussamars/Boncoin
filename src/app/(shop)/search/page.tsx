@@ -72,7 +72,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
             <AssistantSection
               key={q}
               title="Besoin d'aide pour choisir ?"
-              intro={`Posez une question sur les résultats pour « ${q} » : les réponses viennent du catalogue.`}
+              intro={`Posez une question sur les résultats pour «\u00a0${q}\u00a0»\u00a0: les réponses viennent du catalogue.`}
               prompts={SEARCH_PROMPTS}
               query={q}
               filtered={Object.keys(params).some((k) => k !== "q" && k !== "tri")}

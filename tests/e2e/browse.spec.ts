@@ -63,3 +63,34 @@ test("desktop: editorial links are reachable at every width", async ({ page }, i
     }
   }
 });
+
+test("home hero: on phones the photo comes right after the headline, on screen and in focus order", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "Phone layout");
+  await page.goto("/");
+  const decorer = page.getByRole("link", { name: "Décorer." });
+  const photo = page.locator("#hero-title").locator("xpath=ancestor::section").locator("figure");
+  const intro = page.getByText(/tout le magasin de Tassila/);
+  // On screen: headline links, then the photo, then the text, and the photo starts in the first screen.
+  const [d, f, t] = await Promise.all([decorer.boundingBox(), photo.boundingBox(), intro.boundingBox()]);
+  expect(d!.y).toBeLessThan(f!.y);
+  expect(f!.y + f!.height).toBeLessThan(t!.y);
+  expect(f!.y).toBeLessThan(page.viewportSize()!.height / 2);
+  // Keyboard: the next stop after "Décorer." is a product marker on the photo.
+  await decorer.focus();
+  await page.keyboard.press("Tab");
+  await expect(photo.locator(":focus")).toHaveCount(1);
+});
+
+test("mobile: the category sheet opens and closes before JavaScript runs (native commands)", async ({ browser }, info) => {
+  test.skip(info.project.name !== "mobile", "bottom navigation is mobile only");
+  // No JavaScript at all: the worst case of a tap before hydration on a slow phone.
+  const context = await browser.newContext({ ...info.project.use, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("button", { name: "Catégories" }).click();
+  const sheet = page.getByRole("dialog", { name: "Catégories" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Fermer" }).click();
+  await expect(sheet).toBeHidden();
+  await context.close();
+});

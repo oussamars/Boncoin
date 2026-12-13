@@ -147,7 +147,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
         <div className="mt-14 lg:mt-20">
           <AssistantSection
             title="Une question sur ce produit ?"
-            intro="Taille adaptée à votre foyer, modèle moins cher, accessoires, termes techniques : les réponses viennent de la fiche et du catalogue."
+            intro={"Taille adaptée à votre foyer, modèle moins cher, accessoires, termes techniques\u00a0: les réponses viennent de la fiche et du catalogue."}
             prompts={PRODUCT_PROMPTS}
             productId={product.id}
           />
