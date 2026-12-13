@@ -45,7 +45,7 @@ export function StoreVisit({ store }: { store: StoreData }) {
                   <a href={`tel:${p.replace(/\s/g, "")}`} className="underline-offset-4 hover:underline">{p}</a>
                 </p>
               ))}
-              <p className="mt-1 text-sm text-white/70">Horaires : à confirmer auprès du magasin.</p>
+              <p className="mt-1 text-sm text-white/70">Horaires : à confirmer auprès du magasin.</p>
             </div>
           </div>
         </address>

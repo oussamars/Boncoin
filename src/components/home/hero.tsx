@@ -50,7 +50,7 @@ export function Hero({ image, hotspots }: { image: CatalogImage | null; hotspots
           </Link>
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted">Essayez la recherche :</span>
+          <span className="text-muted">Essayez la recherche :</span>
           {tries.map((t) => (
             <Link key={t.q} href={`/search?q=${encodeURIComponent(t.q)}`} className="inline-flex min-h-9 items-center rounded-(--radius-control) border border-line bg-white px-3 font-medium hover:border-ink">
               {t.label}

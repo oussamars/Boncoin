@@ -52,7 +52,7 @@ async function AdminProduct({ params }: { params: PageProps<"/admin/products/[id
           </h2>
           <p className="mt-1 text-sm text-muted">La première est la photo principale (fiche, listes, étiquettes).</p>
           {product.images.length === 0 ? (
-            <p className="mt-3 rounded-(--radius-frame) bg-sand p-4 text-sm text-muted">Aucune photo : la boutique affiche un emplacement neutre.</p>
+            <p className="mt-3 rounded-(--radius-frame) bg-sand p-4 text-sm text-muted">Aucune photo : la boutique affiche un emplacement neutre.</p>
           ) : (
             <ol className="mt-3 space-y-3">
               {product.images.map((img, i) => (

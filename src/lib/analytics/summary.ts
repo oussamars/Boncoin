@@ -17,7 +17,7 @@ export const METRICS = [
   { type: "PRODUCT_VIEW", label: "Fiches produit vues", help: "Un appareil compte une fois par produit et par 30 minutes." },
   { type: "COMPARE", label: "Produits comparés", help: "Produits affichés dans une comparaison d'au moins deux articles (une fois par appareil, produit et 30 minutes)." },
   { type: "ADD_TO_CART", label: "Ajouts au panier", help: "Un appareil compte une fois par produit et par 30 minutes." },
-  { type: "ASSISTANT_QUESTION", label: "Questions à l'assistant", help: "Chaque question posée ; son texte n'est pas enregistré." },
+  { type: "ASSISTANT_QUESTION", label: "Questions à l'assistant", help: "Chaque question posée ; son texte n'est pas enregistré." },
   { type: "ASSISTANCE_REQUEST", label: "Demandes de vendeur", help: "Demandes envoyées en mode magasin (file de démonstration, une par appareil et produit toutes les 10 minutes)." },
   { type: "CHECKOUT_DEMO", label: "Commandes de démonstration", help: "Chaque commande fictive validée." },
 ] as const;

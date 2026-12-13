@@ -34,7 +34,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   }
   const lines = orderLinesSchema.safeParse(rawLines);
   const expected = z.coerce.number().int().min(1).safeParse(formData.get("expected"));
-  if (!lines.success || !expected.success) return fail("Votre panier n'a pas pu être lu : rechargez la page puis réessayez.", { requote: true });
+  if (!lines.success || !expected.success) return fail("Votre panier n'a pas pu être lu : rechargez la page puis réessayez.", { requote: true });
 
   const result = await placeDemoOrder(form.data, lines.data, expected.data);
   if (!result.ok) {
@@ -42,9 +42,9 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     return fail(
       p.kind === "stock"
         ? p.available > 0
-          ? `Il ne reste que ${p.available} « ${p.title} » : ajustez la quantité dans le panier.`
-          : `« ${p.title} » vient d'être épuisé : retirez-le du panier pour continuer.`
-        : "Un prix ou un article a changé depuis l'affichage du récapitulatif. Il est à jour : vérifiez-le, puis validez à nouveau.",
+          ? `Il ne reste que ${p.available} « ${p.title} » : ajustez la quantité dans le panier.`
+          : `« ${p.title} » vient d'être épuisé : retirez-le du panier pour continuer.`
+        : "Un prix ou un article a changé depuis l'affichage du récapitulatif. Il est à jour : vérifiez-le, puis validez à nouveau.",
       { requote: true },
     );
   }

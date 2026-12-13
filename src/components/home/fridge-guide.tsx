@@ -24,7 +24,7 @@ export function FridgeGuide({ fridges }: { fridges: ProductDetailData[] }) {
             {fridges.map((p) => (
               <th key={p.id} scope="col" className="w-[20.5%] px-2 pb-4 align-top font-normal first-of-type:ps-0">
                 <Link href={`/products/${p.slug}`} className="group block">
-                  <Frame image={p.image} label={p.title} ratio="4/5" sizes="200px" className="mb-3" />
+                  <Frame image={p.image} label={p.title} ratio="4/5" sizes="(min-width: 768px) 200px, 120px" className="mb-3" />
                   <span className="type-price block text-[2rem] leading-none text-navy">{String(p.attributes.capacityL)}&nbsp;L</span>
                   <span className="mt-1.5 block text-[0.9375rem] leading-snug font-semibold group-hover:underline underline-offset-4">{p.title}</span>
                 </Link>

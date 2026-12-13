@@ -41,7 +41,7 @@ export default async function StorePage() {
             <p className="mt-2 text-muted">
               Ces informations ne sont pas encore vérifiées et ne sont donc pas affichées : horaires d&apos;ouverture, plan des rayons, conditions de livraison et d&apos;installation, moyens de paiement.
             </p>
-            <p className="mt-4 text-sm text-muted">Adresse et téléphones : conditions générales du site officiel boncoindubricolage.com.</p>
+            <p className="mt-4 text-sm text-muted">Adresse et téléphones : conditions générales du site officiel boncoindubricolage.com.</p>
           </div>
         </div>
       ) : (

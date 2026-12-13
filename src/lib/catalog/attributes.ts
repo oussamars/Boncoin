@@ -28,12 +28,12 @@ export const ATTRIBUTES = {
     label: "No Frost",
     kind: "boolean",
     trueLabel: "No Frost",
-    help: "Le froid ventilé évite la formation de givre : pas besoin de dégivrer le congélateur.",
+    help: "Le froid ventilé évite la formation de givre : pas besoin de dégivrer le congélateur.",
   },
   energyClass: {
     label: "Classe énergétique",
     kind: "text",
-    help: "Indique la consommation d'électricité : plus la lettre est proche de A, plus l'appareil est économe.",
+    help: "Indique la consommation d'électricité : plus la lettre est proche de A, plus l'appareil est économe.",
   },
   spinRpm: {
     label: "Vitesse d'essorage",
@@ -56,7 +56,7 @@ export const ATTRIBUTES = {
   cleaning: {
     label: "Nettoyage",
     kind: "text",
-    help: "La pyrolyse brûle les salissures à très haute température ; la catalyse les absorbe pendant la cuisson.",
+    help: "La pyrolyse brûle les salissures à très haute température ; la catalyse les absorbe pendant la cuisson.",
   },
   widthCm: { label: "Largeur", kind: "number", unit: "cm" },
   heightCm: { label: "Hauteur", kind: "number", unit: "cm" },
@@ -95,7 +95,7 @@ export const ATTRIBUTES = {
   ipRating: {
     label: "Indice de protection",
     kind: "text",
-    help: "IP44 résiste aux projections d'eau ; IP65 résiste aux jets d'eau et à la poussière.",
+    help: "IP44 résiste aux projections d'eau ; IP65 résiste aux jets d'eau et à la poussière.",
   },
   socket: { label: "Culot", kind: "text" },
   coverageM2PerL: { label: "Rendement", kind: "number", unit: "m²/L" },
@@ -227,7 +227,7 @@ export const attributesSchema = z
     for (const [key, value] of Object.entries(obj)) {
       const def = (ATTRIBUTES as Record<string, AttributeDef>)[key];
       if (!def) {
-        ctx.addIssue({ code: "custom", message: `Attribut inconnu : ${key}`, path: [key] });
+        ctx.addIssue({ code: "custom", message: `Attribut inconnu : ${key}`, path: [key] });
         continue;
       }
       const expected = def.kind === "text" ? "string" : def.kind;

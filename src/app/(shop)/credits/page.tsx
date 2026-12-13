@@ -13,7 +13,7 @@ export default async function CreditsPage() {
   const rows = await getImageCredits();
   const editorial = [
     ...Object.entries(images.editorial).map(([k, v]) => ({ label: k === "hero" ? "Image d'accueil" : k, prov: v.provenance as Prov })),
-    ...Object.entries(images.collections).map(([k, v]) => ({ label: `Collection : ${k}`, prov: (v as { provenance: Prov }).provenance })),
+    ...Object.entries(images.collections).map(([k, v]) => ({ label: `Collection : ${k}`, prov: (v as { provenance: Prov }).provenance })),
   ];
   return (
     <Container className="pt-5 lg:pt-8">

@@ -42,7 +42,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
       <SearchField key={q} className="mt-5 max-w-2xl" defaultValue={q} id="search-page-field" />
       {criteria.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[0.9375rem] text-muted">Critères compris :</span>
+          <span className="text-[0.9375rem] text-muted">Critères compris :</span>
           <ul className="flex flex-wrap gap-2" aria-label="Critères compris dans votre recherche">
             {criteria.map((c) => (
               <li key={c} className="inline-flex min-h-8 items-center rounded-(--radius-control) bg-sand px-3 text-[0.9375rem] font-medium">
@@ -63,7 +63,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
         </p>
       )}
       {outcome?.approximate && hits.length > 0 && (
-        <p className="mt-4 text-[0.9375rem] text-muted">Aucun produit ne contient tous vos mots : voici les plus proches.</p>
+        <p className="mt-4 text-[0.9375rem] text-muted">Aucun produit ne contient tous vos mots : voici les plus proches.</p>
       )}
       {hits.length > 0 ? (
         <>
@@ -71,7 +71,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
           <div className="mt-14">
             <AssistantSection
               key={q}
-              title="Besoin d'aide pour choisir ?"
+              title="Besoin d'aide pour choisir ?"
               intro={`Posez une question sur les résultats pour «\u00a0${q}\u00a0»\u00a0: les réponses viennent du catalogue.`}
               prompts={SEARCH_PROMPTS}
               query={q}
@@ -93,7 +93,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
         q && (
           <div className="mt-6 rounded-(--radius-frame) bg-sand p-6">
             <p className="type-h3">Aucun produit ne correspond à « {q} »</p>
-            <p className="mt-2 text-muted">Vérifiez l&apos;orthographe, essayez un mot plus général, ou parcourez un rayon :</p>
+            <p className="mt-2 text-muted">Vérifiez l&apos;orthographe, essayez un mot plus général, ou parcourez un rayon :</p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {categories.map((c) => (
                 <li key={c.slug}>

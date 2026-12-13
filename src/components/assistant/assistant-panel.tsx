@@ -82,7 +82,7 @@ export function AssistantPanel({
           {exchanges.map((e) => (
             <li key={e.id}>
               <p dir="auto" className="ms-auto w-fit max-w-[85%] rounded-(--radius-control) bg-sand px-4 py-2.5 text-[0.9375rem]">
-                <span className="sr-only">Votre question : </span>
+                <span className="sr-only">Votre question : </span>
                 {e.question}
               </p>
               <div className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed">
@@ -142,8 +142,8 @@ export function AssistantPanel({
       </form>
       <p className="mt-3 text-sm text-muted">
         {ai
-          ? "Réponses rédigées par Gemini (Google) avec les données du catalogue de démonstration : elles peuvent comporter des erreurs, vérifiez la fiche. Votre question est envoyée à Google pour y répondre ; elle n'est pas enregistrée ici. Si l'IA ne répond pas de façon fiable, le mode démo prend le relais."
-          : "Mode démo : réponses construites par règles à partir de la fiche et du catalogue de démonstration, sans intelligence artificielle. Les questions ne sont pas enregistrées."}
+          ? "Réponses rédigées par Gemini (Google) avec les données du catalogue de démonstration : elles peuvent comporter des erreurs, vérifiez la fiche. Votre question est envoyée à Google pour y répondre ; elle n'est pas enregistrée ici. Si l'IA ne répond pas de façon fiable, le mode démo prend le relais."
+          : "Mode démo : réponses construites par règles à partir de la fiche et du catalogue de démonstration, sans intelligence artificielle. Les questions ne sont pas enregistrées."}
       </p>
     </section>
   );

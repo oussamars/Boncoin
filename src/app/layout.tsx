@@ -17,11 +17,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Boncoin du Bricolage : maison, déco et électroménager à Agadir (démo)",
+    default: "Boncoin du Bricolage : maison, déco et électroménager à Agadir (démo)",
     template: "%s · Boncoin du Bricolage (démo)",
   },
   description:
-    "Démonstration d'une boutique en ligne pour Boncoin du Bricolage : décoration, maison, cuisine, électroménager, salle de bain, luminaire, jardin et bricolage.",
+    "Démonstration d'une boutique en ligne pour Boncoin du Bricolage : décoration, maison, cuisine, électroménager, salle de bain, luminaire, jardin et bricolage.",
   // Demo: keep out of search engines until the company validates content.
   robots: { index: false, follow: false },
 };

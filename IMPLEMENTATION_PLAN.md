@@ -413,3 +413,23 @@ bar and store banner. Pages and product data stay in French: the brief does not 
 **Still to do to switch Arabic on** (after demo validation): choose the locale per URL (`/ar/…`) or per setting, translate the pages and
 the catalogue, and pass `lang`/`dir` from the chosen locale.
 
+### 2026-12-13 · Polish: French typography and home page speed
+| Check | Command | Result |
+|---|---|---|
+| Lint / types / unit | `npm run lint`, `npm run typecheck`, `npm test` | 0 problems / pass / 144/144 (new `french-typography.test.ts`, proved to fail on a regular space before ":") |
+| E2E | `npm run test:e2e:prod` (twice) | 220 pass, 24 skipped by design, 0 server errors |
+| Vitals | `node scripts/perf/vitals.mjs http://localhost:3100 slow4g\|4g` | home LCP on slow 4G 4.77 s → 3.96 s, on 4G 0.87 s; other pages unchanged; hero sharp at every tested width and density |
+| Code review | `/code-review medium` | 0 findings |
+
+**Typography.**
+- 90 user-facing strings in 41 files now use a no-break space (U+00A0) before ":" and inside « », and a narrow no-break space (U+202F) before ; ! ?.
+- The change was made by a script limited to string literals and JSX text, and every candidate was reviewed by hand. Four code look-alikes were rejected: a ternary
+  caught between `<` and `>` and three nested template ternaries. Search regexes, the assistant's intent parser and the model-facing Gemini files are excluded.
+- A unit test scans `src` so a regular space cannot come back.
+
+**Home speed.**
+- Phone `sizes` values now follow the real slot widths (a share of the scroller's content box at each breakpoint).
+- `imageSizes` gains a 480 step, so category tiles fetch 384 px files instead of 640 (the 8 tiles drop from 291 KB to 154 KB) and product rails fetch 480 px files.
+- What remains on slow 4G is the hero (109 KB) and the variable font (128 KB) sharing bandwidth. Dropping the font's width axis would change the
+  design, so it was not done.
+

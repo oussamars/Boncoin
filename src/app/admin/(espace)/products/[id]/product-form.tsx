@@ -62,7 +62,7 @@ export function ProductForm({ product }: { product: AdminProduct }) {
             className={cx(input, "tabular-nums")}
           />
         </Field>
-        <Field id="compareAt" label="Prix barré (DH, facultatif)" error={e.compareAt} help="Seulement pour une vraie réduction : supérieur au prix de vente.">
+        <Field id="compareAt" label="Prix barré (DH, facultatif)" error={e.compareAt} help="Seulement pour une vraie réduction : supérieur au prix de vente.">
           <input
             id="compareAt"
             name="compareAt"

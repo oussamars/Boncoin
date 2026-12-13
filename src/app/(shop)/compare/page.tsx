@@ -89,7 +89,7 @@ async function CompareContent({ searchParams }: { searchParams: Promise<Params> 
             </div>
           )}
           {comparison.priceVaries && comparison.sameKind && compared.length > 1 && (
-            <p className="mt-4 text-[0.9375rem] text-muted">Certains prix dépendent de la version choisie : l&apos;écart de prix n&apos;est pas calculé.</p>
+            <p className="mt-4 text-[0.9375rem] text-muted">Certains prix dépendent de la version choisie : l&apos;écart de prix n&apos;est pas calculé.</p>
           )}
           <CompareTable comparison={comparison} ids={shownIds} onlyDiff={onlyDiff && comparison.sameKind} />
           {(cheaper || upgrade) && (

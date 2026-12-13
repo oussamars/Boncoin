@@ -40,7 +40,7 @@ const UNSUPPORTED = "Je ne sais pas encore répondre à cette question en mode d
 
 export async function answerDemo(input: DemoInput): Promise<AssistantAnswer> {
   const result = await route(input);
-  if (hasArabicScript(input.question)) result.paragraphs.push("Réponse en français : le mode démo ne rédige pas encore en arabe.");
+  if (hasArabicScript(input.question)) result.paragraphs.push("Réponse en français : le mode démo ne rédige pas encore en arabe.");
   return result;
 }
 
@@ -77,8 +77,8 @@ function explain(input: DemoInput): AssistantAnswer {
       v === null || v === undefined
         ? `Pour ce produit, l'information n'est pas renseignée dans la fiche.`
         : typeof v === "boolean"
-          ? `Ce produit : ${v ? "oui" : "non"}.`
-          : `Ce produit : ${shown}.`,
+          ? `Ce produit : ${v ? "oui" : "non"}.`
+          : `Ce produit : ${shown}.`,
     );
   } else if (p) {
     paragraphs.push("Cette caractéristique ne concerne pas ce type de produit.");
@@ -95,7 +95,7 @@ const FIT_TEXT: Record<Fit, string> = {
 
 async function family(input: DemoInput): Promise<AssistantAnswer> {
   const people = familySize(input.question);
-  if (!people) return answer("family", ["Combien de personnes vivent dans le foyer ?"], { followUps: ["Nous sommes 2", "Nous sommes 4", "Nous sommes 6"] });
+  if (!people) return answer("family", ["Combien de personnes vivent dans le foyer ?"], { followUps: ["Nous sommes 2", "Nous sommes 4", "Nous sommes 6"] });
 
   // The kind of appliance: the product shown, or the main kind among the search results.
   let set = input.product?.attributeSet ?? null;
@@ -116,17 +116,17 @@ async function family(input: DemoInput): Promise<AssistantAnswer> {
     return answer("family", [
       input.product
         ? "Pour ce type de produit, je n'ai pas de repère lié au nombre de personnes. Regardez plutôt les dimensions dans les caractéristiques, ou demandez conseil à un vendeur."
-        : "Je peux conseiller une taille pour un réfrigérateur, un lave-linge ou un lave-vaisselle. Lequel cherchez-vous ?",
+        : "Je peux conseiller une taille pour un réfrigérateur, un lave-linge ou un lave-vaisselle. Lequel cherchez-vous ?",
     ], input.product ? {} : { followUps: [`Réfrigérateur pour ${people} personnes`, `Lave-linge pour ${people} personnes`] });
 
   const sizing = SIZING[set];
   const range = sizingRange(set, people);
-  const paragraphs = [`Pour ${people} personne${people > 1 ? "s" : ""}, un repère courant est une ${sizing.what} d'${rangeText(set, range)}. C'est indicatif : vos habitudes comptent plus que le nombre de personnes.`];
+  const paragraphs = [`Pour ${people} personne${people > 1 ? "s" : ""}, un repère courant est une ${sizing.what} d'${rangeText(set, range)}. C'est indicatif : vos habitudes comptent plus que le nombre de personnes.`];
   let fit: Fit | null = null;
   if (input.product) {
     const value = valueOf(input.product, sizing.key);
     fit = fitFor(value, range);
-    paragraphs.push(value === null ? `Ce produit : ${sizing.what} ${FIT_TEXT.unknown}.` : `Ce produit : ${value} ${sizing.unit}, ${FIT_TEXT[fit]}.`);
+    paragraphs.push(value === null ? `Ce produit : ${sizing.what} ${FIT_TEXT.unknown}.` : `Ce produit : ${value} ${sizing.unit}, ${FIT_TEXT[fit]}.`);
   }
   // Products of the same kind within the range, available, cheapest first.
   const suggestions = pool
@@ -134,8 +134,8 @@ async function family(input: DemoInput): Promise<AssistantAnswer> {
     .sort((a, b) => a.card.priceMinor - b.card.priceMinor)
     .slice(0, 3)
     .map<AnswerProduct>((d) => ({ card: d.card, note: `${valueOf(d, sizing.key)} ${sizing.unit} · ${price(d.card)} · ${stockText(d.card)}` }));
-  if (fit !== "fits" && suggestions.length) paragraphs.push("Dans la fourchette conseillée et disponibles :");
-  else if (fit === "fits" && suggestions.length) paragraphs.push("D'autres modèles dans la même fourchette :");
+  if (fit !== "fits" && suggestions.length) paragraphs.push("Dans la fourchette conseillée et disponibles :");
+  else if (fit === "fits" && suggestions.length) paragraphs.push("D'autres modèles dans la même fourchette :");
   else if (!suggestions.length) paragraphs.push("Aucun autre modèle disponible du catalogue de démonstration n'entre dans cette fourchette.");
   return answer("family", paragraphs, { products: suggestions, followUps: input.product ? [PRODUCT_PROMPTS[1]] : [] });
 }
@@ -156,8 +156,8 @@ function cheaper(p: ProductDetailData, docs: SearchDocument[]): AssistantAnswer 
     .rows.filter((r) => r.differs && r.key !== "brand" && r.values.every((v) => v !== null))
     .slice(0, 4)
     .map((r) => `${r.label} : ${r.values[0]} ici, ${r.values[1]} pour le moins cher`);
-  if (diffs.length) paragraphs.push(`Ce qui change : ${diffs.join(" ; ")}.`);
-  else paragraphs.push("Les caractéristiques renseignées sont les mêmes ; certaines peuvent manquer dans la fiche.");
+  if (diffs.length) paragraphs.push(`Ce qui change : ${diffs.join(" ; ")}.`);
+  else paragraphs.push("Les caractéristiques renseignées sont les mêmes ; certaines peuvent manquer dans la fiche.");
   return answer("cheaper", paragraphs, {
     products: [{ card: alt, note: exact ? `−${formatPrice(gap)} · ${stockText(alt)}` : `${price(alt)} · ${stockText(alt)}` }],
     followUps: [PRODUCT_PROMPTS[0]],
@@ -168,11 +168,11 @@ function accessories(p: ProductDetailData): AssistantAnswer {
   const items = p.complementary.filter(inStock);
   if (!items.length)
     return answer("accessories", [
-      "Aucun accessoire n'est associé à ce produit dans le catalogue de démonstration. Je préfère ne pas en inventer : un vendeur peut vous conseiller.",
+      "Aucun accessoire n'est associé à ce produit dans le catalogue de démonstration. Je préfère ne pas en inventer : un vendeur peut vous conseiller.",
     ]);
   return answer(
     "accessories",
-    ["Produits associés à celui-ci dans le catalogue (choisis pour leur usage, la compatibilité exacte reste à vérifier avec un vendeur) :"],
+    ["Produits associés à celui-ci dans le catalogue (choisis pour leur usage, la compatibilité exacte reste à vérifier avec un vendeur) :"],
     { products: items.slice(0, 4).map((c) => ({ card: c, note: `${price(c)} · ${stockText(c)}` })) },
   );
 }
@@ -181,14 +181,14 @@ function availability(p: ProductDetailData): AssistantAnswer {
   const paragraphs: string[] = [];
   if (p.variants.length > 1) {
     const lines = p.variants.map((v) => `${v.title} : ${v.stock.status === "out" ? "épuisé" : v.stock.status === "low" ? `plus que ${v.stock.quantity}` : "en stock"}`);
-    paragraphs.push(`Stock de démonstration par version : ${lines.join(" ; ")}.`);
-  } else paragraphs.push(`Stock de démonstration : ${stockText(p)}.`);
-  if (p.location) paragraphs.push(p.location.verified ? `En magasin : rayon ${p.location.zone}.` : `En magasin : zone indicative « ${p.location.zone} » (repère de démonstration, non vérifié).`);
-  else paragraphs.push("L'emplacement en magasin n'est pas renseigné : un vendeur peut vous orienter.");
+    paragraphs.push(`Stock de démonstration par version : ${lines.join(" ; ")}.`);
+  } else paragraphs.push(`Stock de démonstration : ${stockText(p)}.`);
+  if (p.location) paragraphs.push(p.location.verified ? `En magasin : rayon ${p.location.zone}.` : `En magasin : zone indicative « ${p.location.zone} » (repère de démonstration, non vérifié).`);
+  else paragraphs.push("L'emplacement en magasin n'est pas renseigné : un vendeur peut vous orienter.");
   const products: AnswerProduct[] = [];
   if (p.stock.status === "out") {
     const alts = [...(p.upgrade ? [p.upgrade] : []), ...p.similar].filter(inStock).slice(0, 3);
-    if (alts.length) paragraphs.push("Disponibles à la place :");
+    if (alts.length) paragraphs.push("Disponibles à la place :");
     products.push(...alts.map((c) => ({ card: c, note: `${price(c)} · ${stockText(c)}` })));
   }
   return answer("availability", paragraphs, { products });
@@ -197,8 +197,8 @@ function availability(p: ProductDetailData): AssistantAnswer {
 function priceAnswer(p: ProductDetailData): AssistantAnswer {
   const paragraphs = [
     hasPriceRange(p)
-      ? `Prix de démonstration : de ${formatPrice(p.priceMinor)} à ${formatPrice(p.maxPriceMinor)} selon la version.`
-      : `Prix de démonstration : ${formatPrice(p.priceMinor)}.`,
+      ? `Prix de démonstration : de ${formatPrice(p.priceMinor)} à ${formatPrice(p.maxPriceMinor)} selon la version.`
+      : `Prix de démonstration : ${formatPrice(p.priceMinor)}.`,
   ];
   if (p.compareAtMinor && p.compareAtMinor > p.priceMinor) paragraphs.push(`Au lieu de ${formatPrice(p.compareAtMinor)}, soit ${formatPrice(p.compareAtMinor - p.priceMinor)} de remise.`);
   return answer("price", paragraphs, { followUps: [PRODUCT_PROMPTS[1]] });
@@ -206,7 +206,7 @@ function priceAnswer(p: ProductDetailData): AssistantAnswer {
 
 const SPEC_WORDS = new Set(["capacite", "puissance", "couleur", "matiere", "finition", "forme", "poids", "largeur", "hauteur", "profondeur", "diametre", "tension", "batterie", "culot", "rendement", "programmes", "couverts", "places", "mandrin", "niveau", "vitesse"]);
 
-/** A question naming a characteristic of the product ("quelle largeur ?", "consommation ?"). */
+/** A question naming a characteristic of the product ("quelle largeur ?", "consommation ?"). */
 function specAnswer(p: ProductDetailData, question: string): AssistantAnswer | null {
   const q = ` ${normalize(question)} `;
   const DIMENSIONS = /dimension|taille|encombrement|\bqyas\b|\bkbir\b/;
@@ -238,8 +238,8 @@ async function searchAnswer(input: DemoInput, intent: string): Promise<Assistant
       cheapest && input.query
         ? `Les moins chers disponibles pour « ${input.query} », du moins cher au plus cher${input.filtered ? " (les filtres sélectionnés ne sont pas pris en compte)" : ""} :`
         : input.product
-          ? `${UNSUPPORTED} Voici ce que la recherche du catalogue trouve :`
-          : "Voici ce que la recherche du catalogue trouve :",
+          ? `${UNSUPPORTED} Voici ce que la recherche du catalogue trouve :`
+          : "Voici ce que la recherche du catalogue trouve :",
     ],
     { products: hits.map((c) => ({ card: c, note: `${price(c)} · ${stockText(c)}` })), searchQuery: input.question },
   );

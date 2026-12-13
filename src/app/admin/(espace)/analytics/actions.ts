@@ -12,7 +12,7 @@ export interface ResetState {
 
 export async function resetEvents(_prev: ResetState, formData: FormData): Promise<ResetState> {
   if (!(await currentAdmin())) return { ok: false, message: SESSION_EXPIRED };
-  if (!limitRequest("adminWrite", await headers()).allowed) return { ok: false, message: "Trop de modifications d'affilée : réessayez dans une minute." };
+  if (!limitRequest("adminWrite", await headers()).allowed) return { ok: false, message: "Trop de modifications d'affilée : réessayez dans une minute." };
   if (formData.get("confirm") !== "oui") return { ok: false, message: "Cochez la case pour confirmer la remise à zéro." };
   const n = await deleteAllEvents();
   refresh();

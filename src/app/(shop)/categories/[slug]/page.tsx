@@ -56,7 +56,7 @@ async function CategoryContent({ params, searchParams }: PageProps<"/categories/
       searchParams={searchParams}
       note={
         category.isPro && !category.parent ? (
-          <p className="mt-3 text-sm text-muted">Une sélection réduite pour la démonstration : le magasin propose un assortiment bien plus large.</p>
+          <p className="mt-3 text-sm text-muted">Une sélection réduite pour la démonstration : le magasin propose un assortiment bien plus large.</p>
         ) : null
       }
     />

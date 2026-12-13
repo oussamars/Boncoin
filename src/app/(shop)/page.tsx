@@ -70,7 +70,7 @@ export default async function HomePage() {
               <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5">
                 {decor.map((p) => (
                   <li key={p.id} className="flex">
-                    <ProductCard product={p} sizes="(min-width: 1024px) 28vw, 46vw" />
+                    <ProductCard product={p} sizes="(min-width: 1024px) 28vw, calc((100vw - 48px) / 2)" />
                   </li>
                 ))}
               </ul>
@@ -87,7 +87,7 @@ export default async function HomePage() {
           <SectionHeader
             id="frigo"
             title="Bien choisir son réfrigérateur"
-            description="Capacité, No Frost, consommation et largeur : les critères qui comptent, côte à côte."
+            description="Capacité, No Frost, consommation et largeur : les critères qui comptent, côte à côte."
             href="/categories/refrigerateurs"
             linkLabel="Tous les réfrigérateurs"
           />

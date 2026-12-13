@@ -57,10 +57,10 @@ export async function saveProduct(_prev: SaveState, formData: FormData): Promise
   else if (compareAtMinor !== null && priceMinor !== null) {
     const highest = Math.max(priceMinor, ...current.variants.map((v) => v.ownPriceMinor ?? 0));
     if (compareAtMinor <= priceMinor) errors.compareAt = "Le prix barré doit être supérieur au prix de vente.";
-    else if (compareAtMinor <= highest) errors.compareAt = `Le prix barré doit dépasser le prix de chaque version (la plus chère : ${formatPrice(highest)}).`;
+    else if (compareAtMinor <= highest) errors.compareAt = `Le prix barré doit dépasser le prix de chaque version (la plus chère : ${formatPrice(highest)}).`;
   }
   if (!current.categories.some((c) => c.id === f.categoryId)) errors.categoryId = "Choisissez un rayon de la liste.";
-  if (!current.storeId) return { status: "error", message: "Aucun magasin n'est configuré : le stock ne peut pas être enregistré.", errors: {}, values: submitted(formData) };
+  if (!current.storeId) return { status: "error", message: "Aucun magasin n'est configuré : le stock ne peut pas être enregistré.", errors: {}, values: submitted(formData) };
 
   const stock: Record<string, number> = {};
   for (const v of current.variants) {
@@ -82,7 +82,7 @@ export async function saveProduct(_prev: SaveState, formData: FormData): Promise
     storeId: current.storeId,
   });
   updateTag(CATALOG_TAG);
-  return { status: "saved", message: "Modifications enregistrées : elles s'affichent en ligne et en magasin.", errors: {}, savedAt: new Date().toISOString() };
+  return { status: "saved", message: "Modifications enregistrées : elles s'affichent en ligne et en magasin.", errors: {}, savedAt: new Date().toISOString() };
 }
 
 const moveSchema = z.object({ productId: idSchema, imageId: z.string().regex(/^[a-z0-9_-]{3,40}$/i), direction: z.enum(["up", "down"]) });

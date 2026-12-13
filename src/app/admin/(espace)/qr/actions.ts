@@ -53,7 +53,7 @@ export async function remapLabelAction(_prev: LabelState, formData: FormData): P
     message:
       found.product.status === "ACTIVE"
         ? `L'étiquette ${code.data} ouvre maintenant ${found.product.title}.`
-        : `L'étiquette ${code.data} pointe vers ${found.product.title}, qui n'est pas en vente : le scan affichera « étiquette plus active ».`,
+        : `L'étiquette ${code.data} pointe vers ${found.product.title}, qui n'est pas en vente : le scan affichera « étiquette plus active ».`,
   };
 }
 

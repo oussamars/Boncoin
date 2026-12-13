@@ -5,7 +5,7 @@ export const QUESTION_MAX = 400;
 /** A product shown in an answer: always a real catalogue card (id, price and stock come from the database). */
 export interface AnswerProduct {
   card: ProductCardData;
-  /** Why it is shown, computed in code ("−1 500 DH", "450 L : dans la fourchette"). */
+  /** Why it is shown, computed in code ("−1 500 DH", "450 L : dans la fourchette"). */
   note: string;
 }
 

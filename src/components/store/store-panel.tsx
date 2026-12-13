@@ -39,7 +39,7 @@ export async function StorePanel({ product }: { product: ProductDetailData }) {
           <MapPin aria-hidden size={20} className="mt-0.5 shrink-0 text-navy" />
           <span>
             {product.location.verified ? "Rayon" : "Zone indicative"} : <strong className="font-semibold">{product.location.zone}</strong>
-            {!product.location.verified && <span className="block text-sm text-muted">Repère de démonstration, non vérifié : un vendeur peut vous orienter.</span>}
+            {!product.location.verified && <span className="block text-sm text-muted">Repère de démonstration, non vérifié : un vendeur peut vous orienter.</span>}
           </span>
         </p>
       )}
@@ -81,7 +81,7 @@ export async function StorePanel({ product }: { product: ProductDetailData }) {
         Poser une question sur ce produit
       </a>
       <AssistanceRequest productId={product.id} productTitle={product.title} />
-      <p className="mt-3 text-sm text-muted">Votre panier et vos favoris vous suivent : vous pouvez aussi finir plus tard, en ligne.</p>
+      <p className="mt-3 text-sm text-muted">Votre panier et vos favoris vous suivent : vous pouvez aussi finir plus tard, en ligne.</p>
     </section>
   );
 }

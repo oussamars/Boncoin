@@ -7,7 +7,7 @@ export default function PromotionsPage({ searchParams }: PageProps<"/promotions"
   return (
     <Listing
       title="Promotions"
-      description="Uniquement des réductions réelles du catalogue de démonstration : l'ancien prix affiché est le prix pratiqué avant la remise."
+      description="Uniquement des réductions réelles du catalogue de démonstration : l'ancien prix affiché est le prix pratiqué avant la remise."
       crumbs={[{ href: "/promotions", label: "Promotions" }]}
       query={{ onlyDiscounted: true }}
       searchParams={searchParams}

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   images: {
     // Product photos are hotlinked from Unsplash's CDN (API guidelines) and resized there; see ADR-003.
     loader: "custom",
+    // 480 fills the gap between 384 and 640: phone tiles (about 440 device px) no longer fetch 640 px files.
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
     loaderFile: "./src/lib/image-loader.ts",
   },
   turbopack: {

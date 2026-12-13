@@ -53,7 +53,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin/ana
         ))}
       </nav>
       <p className="mt-3 text-sm text-muted">
-        {a.firstEventAt ? `Premier événement enregistré : ${date(a.firstEventAt)}.` : "Aucun événement enregistré pour l'instant."}
+        {a.firstEventAt ? `Premier événement enregistré : ${date(a.firstEventAt)}.` : "Aucun événement enregistré pour l'instant."}
       </p>
 
       {empty ? (

@@ -40,7 +40,7 @@ export function CompareButton({ productId, title, variant = "card", className }:
         <span className="sr-only"> : {title}</span>
       </button>
       <p role="status" className={cx("text-sm text-danger", full ? "mt-1" : "sr-only")}>
-        {full ? `Vous comparez déjà ${MAX_COMPARE} produits : retirez-en un pour ajouter celui-ci.` : ""}
+        {full ? `Vous comparez déjà ${MAX_COMPARE} produits : retirez-en un pour ajouter celui-ci.` : ""}
       </p>
     </div>
   );

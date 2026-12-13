@@ -117,7 +117,7 @@ export function CheckoutView({ store }: { store: { name: string; address: string
             </div>
             <div className="flex justify-between gap-4 text-muted">
               <dt>Livraison</dt>
-              <dd className="text-end">{delivery ? "Frais à confirmer" : "Retrait : sans frais"}</dd>
+              <dd className="text-end">{delivery ? "Frais à confirmer" : "Retrait : sans frais"}</dd>
             </div>
             <div className="flex justify-between text-lg font-bold">
               <dt>Total articles</dt>
@@ -248,7 +248,7 @@ export function CheckoutView({ store }: { store: { name: string; address: string
           >
             {pending ? "Enregistrement…" : stale ? "Mise à jour des prix…" : `Valider la commande · ${formatPrice(quote.subtotalMinor)}`}
           </button>
-          <p className="mt-3 text-sm text-muted">Sans paiement : la commande de démonstration est enregistrée, rien n&apos;est préparé ni livré.</p>
+          <p className="mt-3 text-sm text-muted">Sans paiement : la commande de démonstration est enregistrée, rien n&apos;est préparé ni livré.</p>
         </div>
       </form>
     </div>

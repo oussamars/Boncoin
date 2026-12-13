@@ -25,7 +25,7 @@ export function Price({ priceMinor, maxPriceMinor, compareAtMinor, size = "card"
       {discount !== null && compareAtMinor && (
         <>
           <span dir="ltr" className={cx("text-muted line-through tabular-nums", big ? "text-base" : "text-sm")}>
-            <span className="sr-only">Prix avant réduction : </span>
+            <span className="sr-only">Prix avant réduction : </span>
             {formatAmount(compareAtMinor)} DH
           </span>
           <span dir="ltr" className="inline-flex items-center gap-1.5 rounded-(--radius-tag) bg-yellow px-1.5 py-0.5 text-[0.8125rem] font-bold text-ink">

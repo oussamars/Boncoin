@@ -110,7 +110,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
                   <Store aria-hidden size={20} className="mt-0.5 shrink-0 text-navy" />
                   <span>
                     <span className="font-semibold">Retrait au magasin de Tassila</span>
-                    <span className="block text-muted">Option de démonstration : aucune commande réelle n&apos;est préparée.</span>
+                    <span className="block text-muted">Option de démonstration : aucune commande réelle n&apos;est préparée.</span>
                   </span>
                 </li>
                 <li className="flex gap-3">
@@ -148,7 +148,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
 
         <div className="mt-14 lg:mt-20">
           <AssistantSection
-            title="Une question sur ce produit ?"
+            title="Une question sur ce produit ?"
             intro={"Taille adaptée à votre foyer, modèle moins cher, accessoires, termes techniques\u00a0: les réponses viennent de la fiche et du catalogue."}
             prompts={PRODUCT_PROMPTS}
             productId={product.id}

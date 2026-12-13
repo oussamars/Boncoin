@@ -41,7 +41,7 @@ export async function requireAdmin(from = "/admin"): Promise<Admin> {
 }
 
 /** Message for a write refused because the session ended (actions return it; nothing is written). */
-export const SESSION_EXPIRED = "Votre session a expiré : reconnectez-vous dans un autre onglet, puis enregistrez à nouveau. Rien n'a été modifié.";
+export const SESSION_EXPIRED = "Votre session a expiré : reconnectez-vous dans un autre onglet, puis enregistrez à nouveau. Rien n'a été modifié.";
 
 /** Server actions without a visible answer: back to the login page, then to `from`. */
 export async function requireAdminForAction(from: string): Promise<Admin> {

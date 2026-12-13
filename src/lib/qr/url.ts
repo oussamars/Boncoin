@@ -16,7 +16,7 @@ export const shortLabelUrl = (code: string) => labelUrl(code).replace(/^https?:\
 export function labelAddressProblem(): string | null {
   const raw = process.env.NEXT_PUBLIC_SITE_URL;
   if (process.env.NODE_ENV !== "production") return null;
-  if (!raw) return "NEXT_PUBLIC_SITE_URL n'est pas défini : les étiquettes pointeraient vers http://localhost:3000.";
+  if (!raw) return "NEXT_PUBLIC_SITE_URL n'est pas défini : les étiquettes pointeraient vers http://localhost:3000.";
   let host: string;
   try {
     host = new URL(raw).hostname;
@@ -26,7 +26,7 @@ export function labelAddressProblem(): string | null {
   // URL keeps IPv6 brackets ("[::1]").
   const bare = host.replace(/^\[|\]$/g, "");
   if (bare === "localhost" || bare === "0.0.0.0" || bare === "::1" || bare.startsWith("127.") || bare.endsWith(".local"))
-    return `Les étiquettes pointent vers ${raw}, une adresse locale : un téléphone ne pourra pas l'ouvrir.`;
+    return `Les étiquettes pointent vers ${raw}, une adresse locale : un téléphone ne pourra pas l'ouvrir.`;
   return null;
 }
 

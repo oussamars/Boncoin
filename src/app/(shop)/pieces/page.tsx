@@ -13,7 +13,7 @@ export default async function RoomsPage() {
     <Container className="pt-5 lg:pt-8">
       <Breadcrumbs items={[{ href: "/pieces", label: "Par pièce" }]} />
       <h1 className="type-h1 mt-4">Par pièce et par projet</h1>
-      <p className="mt-3 max-w-2xl text-[1.0625rem] text-muted">Partez de la pièce ou du projet : nous rassemblons les produits qui vont ensemble.</p>
+      <p className="mt-3 max-w-2xl text-[1.0625rem] text-muted">Partez de la pièce ou du projet : nous rassemblons les produits qui vont ensemble.</p>
       <section className="mt-10">
         <SectionHeader id="pieces" title="Les pièces" />
         <CollectionTiles collections={rooms} />

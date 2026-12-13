@@ -84,7 +84,6 @@ Le journal des preuves (commandes lancées, résultats, revues) est dans `IMPLEM
   utilise des propriétés logiques (start/end) et se retourne sans défaut en `dir="rtl"`, ce que vérifie `tests/e2e/rtl.spec.ts`.
   Pour activer l'arabe, il restera à choisir la langue par URL (`/ar/…`) ou par réglage, à traduire les pages et les fiches, puis à
   passer `lang`/`dir` selon la langue.
-- **Espaces typographiques** : une partie des espaces avant « : ? ! » ne sont pas encore insécables.
 - Hors périmètre de la démo : paiement réel, livraison, ERP/POS, fidélité, positionnement en magasin, applications natives.
 
 ## Brancher les vrais systèmes plus tard

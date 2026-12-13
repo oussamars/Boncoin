@@ -14,7 +14,7 @@ export type AssistanceState = { ok: boolean; message: string | null };
 export async function askForAssistance(_prev: AssistanceState, formData: FormData): Promise<AssistanceState> {
   if (!limitRequest("assistance", await headers()).allowed) return { ok: false, message: "Trop de demandes d'affilée. Réessayez dans une minute." };
   const productId = idSchema.safeParse(formData.get("productId"));
-  if (!productId.success) return { ok: false, message: "Produit inconnu : rechargez la page." };
+  if (!productId.success) return { ok: false, message: "Produit inconnu : rechargez la page." };
   const store = await getStoreMode();
   if (!store) return { ok: false, message: "La demande d'un vendeur n'est possible qu'en mode magasin, après le scan d'une étiquette." };
 
@@ -25,13 +25,13 @@ export async function askForAssistance(_prev: AssistanceState, formData: FormDat
   const outcome = await requestAssistance({ productId: productId.data, storeSlug: store.slug, sessionId, now: Date.now() });
   jar.set(SESSION_COOKIE, sessionId, sessionCookie);
 
-  if (outcome.status === "unavailable") return { ok: false, message: "Ce produit n'est plus en vente : la demande n'a pas été enregistrée." };
+  if (outcome.status === "unavailable") return { ok: false, message: "Ce produit n'est plus en vente : la demande n'a pas été enregistrée." };
   const minutes = ASSISTANCE_DEDUPE_MS / 60_000;
   return {
     ok: true,
     message:
       outcome.status === "already"
         ? `Votre demande de ${shopTime(outcome.at)} est déjà dans la file de démonstration (une par produit toutes les ${minutes} minutes).`
-        : `Demande ajoutée à ${shopTime(outcome.at)} à la file de démonstration. Aucun vendeur n'est réellement prévenu : en magasin, adressez-vous à l'accueil.`,
+        : `Demande ajoutée à ${shopTime(outcome.at)} à la file de démonstration. Aucun vendeur n'est réellement prévenu : en magasin, adressez-vous à l'accueil.`,
   };
 }

@@ -20,7 +20,7 @@ export function ShareButton({ path, title }: { path: string; title: string }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.prompt("Copiez ce lien :", url);
+      window.prompt("Copiez ce lien :", url);
     }
   }
   return (

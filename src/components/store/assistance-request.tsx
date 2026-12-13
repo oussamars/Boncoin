@@ -60,7 +60,7 @@ export function AssistanceRequest({ productId, productTitle }: { productId: stri
               Pour : <strong className="font-semibold">{productTitle}</strong>
             </p>
             <p>
-              <strong className="font-semibold">Démonstration :</strong> la demande s&apos;ajoute à une file visible dans l&apos;espace d&apos;administration.
+              <strong className="font-semibold">Démonstration :</strong> la demande s&apos;ajoute à une file visible dans l&apos;espace d&apos;administration.
               Aucun vendeur n&apos;est réellement prévenu. En magasin, adressez-vous à l&apos;accueil.
             </p>
             <p className="text-sm text-muted">Aucune donnée personnelle n&apos;est demandée ni enregistrée.</p>

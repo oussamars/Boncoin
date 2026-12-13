@@ -212,7 +212,7 @@ export function buildFacets(pool: SearchDocument[], s: FilterSelection, opts: { 
 
 const fmtDh = (minor: number) => `${new Intl.NumberFormat("fr-MA").format(minor / 100).replace(/[\s. ]/g, " ")} DH`;
 
-/** Active filters, in display order, with customer-facing labels ("Couleur : Noir"). */
+/** Active filters, in display order, with customer-facing labels ("Couleur : Noir"). */
 export function activeFilters(s: FilterSelection, groups: FacetGroup[]): ActiveFilter[] {
   const out: ActiveFilter[] = [];
   if (s.priceMin !== null) out.push({ param: PRICE_MIN, label: `Prix min. : ${fmtDh(s.priceMin)}` });

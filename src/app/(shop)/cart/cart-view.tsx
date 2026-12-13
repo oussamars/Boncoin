@@ -54,7 +54,7 @@ function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
     return (
       <div className="mt-8 rounded-(--radius-frame) bg-sand px-6 py-14 text-center">
         <p className="type-h3">Votre panier est vide</p>
-        <p className="mx-auto mt-2 max-w-md text-muted">Ajoutez des produits depuis leur fiche : le panier reste sur cet appareil.</p>
+        <p className="mx-auto mt-2 max-w-md text-muted">Ajoutez des produits depuis leur fiche : le panier reste sur cet appareil.</p>
         <Link href="/" className={buttonClass("primary", "md", "mt-6")}>Parcourir le catalogue</Link>
       </div>
     );
@@ -91,7 +91,7 @@ function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
               {l.issue && (
                 <p className="flex items-center gap-1.5 text-sm font-medium text-warning">
                   <TriangleAlert aria-hidden size={16} />
-                  {l.issue === "out" ? "Épuisé : retirez-le pour continuer." : `Quantité ajustée au stock disponible (${l.quantity}).`}
+                  {l.issue === "out" ? "Épuisé : retirez-le pour continuer." : `Quantité ajustée au stock disponible (${l.quantity}).`}
                 </p>
               )}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">

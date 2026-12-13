@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   const iaAllowed = ia && limitRequest("assistantIa", request.headers).allowed && limitGlobal("assistantIaGlobal").allowed;
   if (ia && !iaAllowed) {
     answer = await demo();
-    answer.paragraphs.unshift("L'assistant IA est très sollicité en ce moment : voici la réponse du mode démo.");
+    answer.paragraphs.unshift("L'assistant IA est très sollicité en ce moment : voici la réponse du mode démo.");
     answeredBy = "demo-fallback:busy";
   } else if (iaAllowed) {
     const outcome = await answerWithGemini({ question, product: context.product, query: query ?? null }, context, {
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
       // Logged without the question (not stored anywhere).
       console.warn("[assistant] Gemini answer not used:", outcome.reason, "detail" in outcome ? (outcome.detail ?? "") : "");
       answer = await demo();
-      answer.paragraphs.unshift("L'assistant IA n'a pas pu répondre de façon fiable : voici la réponse du mode démo.");
+      answer.paragraphs.unshift("L'assistant IA n'a pas pu répondre de façon fiable : voici la réponse du mode démo.");
       answeredBy = `demo-fallback:${outcome.reason}`;
     }
   } else answer = await demo();
