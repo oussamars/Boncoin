@@ -63,7 +63,7 @@ editorial nav links hidden at 1024–1279 px; category/collection H1 not in the 
 Still open from Phase 1: soft 404 (T5), Unsplash download tracking and 11 missing photos (T10).
 Not started: compare, QR/store mode, admin, checkout, analytics, assistant, deployment, FR/AR dictionary + RTL prep.
 
-## Remaining tranches
+## Tranches (all completed 2026-12-14; open items are under "Technical debt and optional improvements" at the end)
 Each tranche ends with lint, typecheck, unit + e2e tests, screenshots 360/390/768/1440 (Playwright), `/code-review`,
 an evidence-log entry, and a commit block for the user.
 
@@ -82,7 +82,7 @@ an evidence-log entry, and a commit block for the user.
 | T10 | Photos + compliance: Unsplash retry, download-endpoint tracking, copy review, mobile hero | credits complete, tracking logged | ☑ 2026-12-13 |
 | T11a | Performance pass, iOS input zoom, 404 decision, README, presentation script | measured vitals, docs match the app | ☑ 2026-12-13 |
 | T11b | Brief gaps found in the T11a audit: "request a salesperson" (demo-only queue with explicit confirmation), FR/AR dictionary + RTL layout preparation | brief §7 and §1 | ☑ 2026-12-13 (salesperson request, Arabic dictionary and RTL layout) |
-| T11c | Vercel + Neon deploy, printed QR on a real phone (needs the owner's accounts) | brief definition of done on the HTTPS preview | ☐ |
+| T11c | Vercel + Neon deploy, printed QR on a real phone (needs the owner's accounts) | brief definition of done on the HTTPS preview | ☑ 2026-12-14 (see "Final production validation") |
 
 **User actions:** T6 demo admin password in `.env` · T9 Gemini key · T11 Vercel + Neon accounts and the phone scan.
 
@@ -495,4 +495,101 @@ explained. A browser without any camera API gets the alternatives. The old test 
 **Also fixed (test only).** The analytics dashboard test assumed counts below 1000. It now accepts French grouping ("1 076").
 
 **Noted, not changed.** `npm audit` reports 3 high-severity findings in Prisma's CLI (`prisma` → `@prisma/config` → `effect`, a ReDoS). They predate this change, and the fix is a breaking Prisma upgrade.
+
+### 2026-12-14 · Scanner: camera preview centered on start
+- Starting the camera scrolls the preview to the middle of the screen (`scrollIntoView({ block: "center" })`, smooth unless the
+  shopper prefers reduced motion), already while the permission prompt is showing.
+- **E2E (mobile):** the preview sits between the sticky header and the bottom bar. With `scrollIntoView` disabled, the same test fails, so it
+  really checks the behaviour.
+- **Results:** `npm run test:e2e:prod` (twice) 231 pass, 0 failed, 0 server errors; scanner specs `--repeat-each=5` 75/75. Commit `d22921e`.
+
+### 2026-12-14 · Admin: demo orders list (`/admin/commandes`)
+- **Page:** demo orders newest first, 20 per page, searchable by reference, customer name or phone (`06…` or `+212…`). Each order unfolds into its
+  items (prices as ordered) and the contact details, which are shown only to a signed-in admin. On phones the items are a list rather than a table.
+- **Links:** a "Commandes" nav item, and a link from the "Commandes de démonstration" tile in Statistiques.
+- **Code review:** 2 findings, fixed and tested: a page number past the end now shows the last page, and an international prefix is read as the leading 0.
+- **Results:**
+  - lint 0, typecheck pass, unit 150/150;
+  - `npm run test:e2e:prod` pass 2: 232 pass, 0 failed, 0 server errors;
+  - pass 1: 230 pass and 2 timeouts while the home page waited for Unsplash photos (unrelated; the two specs then passed 85/85 with `--repeat-each=5`).
+- **Commit:** `8c5346d`, pushed together with this documentation. It is **not yet validated in production by the owner**.
+
+## Final production validation (2026-12-14)
+
+**Site:** https://boncoin-theta.vercel.app (Vercel, functions in `fra1`; Neon PostgreSQL, Frankfurt).
+
+**Deployed commit:** at the time of the owner's validation, the last pushed commit was `d22921e` (scanner fixes included). The owner checks the
+running commit on `/admin/diagnostic`. The documentation commit and `8c5346d` (orders list) were pushed afterwards and deploy automatically.
+
+**Owner checks** (`docs/GUIDE_DEPLOYMENT.md`, parts E and F, all ticked):
+
+| Area | Result |
+|---|---|
+| Home page | demo banner and photos shown |
+| Search | "refrigirateur" (misspelt) finds refrigerators |
+| Product page and assistant | answered live by Gemini (AI mode) |
+| Cart and demo checkout | pickup order placed, `DEMO-…` reference shown |
+| Statistics | interactions recorded |
+| Diagnostic page | works |
+| Native phone camera | recognises the label; the QR codes use the production domain |
+| Scan | opens the right product in store mode |
+| Store mode | assistant works there; the mode persists across products |
+| Back online | favourites and cart kept |
+| Scan statistics | scans counted in the admin |
+| Deactivated label | shows its explanation page, and works again once reactivated |
+| Price change in admin | shown in both modes; the original price was restored afterwards |
+| In-app scanner on a real iPhone | works after the compatibility fix |
+| Manual reference entry | works |
+
+**Gemini:** "Tester Gemini" gives HTTP 200 in 384 ms; a live answer was received in AI mode; the Vercel logs show
+`mode=ia key=present gemini=called answeredBy=ia`.
+
+**Database:** `sslmode=verify-full`, with no new PostgreSQL SSL warning in the latest deployment's logs.
+
+**Problems found during deployment, and how they were resolved:**
+
+| Problem | Root cause | Resolution |
+|---|---|---|
+| Assistant in "Mode démo" in production | The deployment had no `GEMINI_API_KEY` at runtime, so Gemini was never called. Code verified; fixed with a Redeploy. | Environment fixed and redeployed. A safe log line per question and `/admin/diagnostic` were added (`ac7b3ee`). |
+| Repeated pg "SECURITY WARNING" | `sslmode=require` is ambiguous in pg 8 and weaker in pg 9 | `DATABASE_URL` now uses `sslmode=verify-full` (same checks as before, now explicit); guide updated |
+| Insufficient production diagnostics | No log when the key was missing | Per-question log line and an admin diagnostic page, with no secrets in either (`ac7b3ee`) |
+| Duplicate anonymous sessions | A question sent while the first page-view beacon was in flight created a second session id | The assistant waits for in-flight beacons (at most 1.5 s); covered by an e2e test (`ac7b3ee`) |
+| In-app scanner failed on iPhone Safari | It relied only on `BarcodeDetector`, which Safari does not provide | jsQR fallback loaded on demand, camera cleanup, preview centered (`0083be3`, `d22921e`) |
+
+**Automated regression after the iPhone scanner fix:** done. After `0083be3`, the full production suite passed twice (230 pass, 0 failed)
+and the scanner specs passed 70/70 three times. After `d22921e`, it passed twice (231) with the scanner specs at 75/75. After `8c5346d`, 232 pass on the clean pass.
+No further automated run is required. Running the same specs in the WebKit engine is optional (it needs `npx playwright install webkit`); the
+real iPhone test covered it.
+
+**Verdict:** every point of the brief's definition of done has been checked on the production site, and there is no known blocking issue. The MVP is ready for a business
+demonstration (`docs/PRESENTATION.md`).
+
+## Technical debt and optional improvements
+
+**No mandatory item is open.** The points below are known and documented. None of them blocks the demonstration.
+
+**Technical debt (worth handling before real customers):**
+1. **Rate limiting in memory** (`src/lib/rate-limit.ts`): each Vercel instance counts separately. Use a shared store (Upstash/Redis) before real traffic.
+2. **Vulnerabilities:** `npm audit` reports 3 high-severity findings in Prisma's CLI (`prisma` → `@prisma/config` → `effect`, a ReDoS). They are development tooling only;
+   the fix is Prisma 8 (still a release candidate on 2026-12-14). Upgrade once it is stable.
+3. **Flaky e2e tests:** they wait for the home page's `load` event, which depends on Unsplash's CDN. They timed out 3 times, never because of the
+   change under test. Fix: wait for `domcontentloaded`.
+4. **WebKit is not in the automated suite:** the installed build does not match Playwright 1.66. iPhone behaviour is validated by hand.
+5. **Unknown product URLs** answer with status 200 and `noindex`. This is Next's documented behaviour with Cache Components; a true 404 would cost a
+   database query in the proxy on every product page.
+6. **Analytics sessions:** only the assistant waits for in-flight beacons. Two beacons sent at the same instant on a first visit can still create two
+   sessions (seen in development only, where React runs effects twice).
+
+**Content and configuration (owner side):**
+- **Photos:** 10 of 80 products keep a neutral placeholder (no free photo of the right type without a visible brand). Shop photos would replace them.
+- **Gemini key:** on the free tier, Google may throttle the assistant (it then falls back to demo mode and says so) and use the questions. A paid key is
+  advised for presentations and real use.
+- **Arabic:** prepared (frame dictionary, RTL layout), not switched on. The translations need a native speaker's review.
+- **Orders list:** `/admin/commandes` remains to be checked on the production site.
+
+**Optional improvements (after the demo validation):**
+- The home page LCP on slow 4G is 3.96 s (0.87 s on 4G). Going further would mean dropping the font's width axis, which is a design change.
+- Switch Arabic on (language per URL, translated pages and catalogue).
+- The real systems (Shopify/ERP catalogue, real stock, policies, payment, delivery) and the pilot proposed in `docs/PRESENTATION.md`. These are out of scope for the
+  demo (brief §12).
 

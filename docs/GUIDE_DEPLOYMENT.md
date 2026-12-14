@@ -108,12 +108,12 @@ If the message is there, `NEXT_PUBLIC_SITE_URL` is missing or wrong: fix it and 
 
 On your computer, at the production address:
 
-- [ ] The home page shows the "Démonstration" banner and photos.
-- [ ] Searching `refrigirateur` (misspelt on purpose) finds refrigerators.
-- [ ] A product page opens; the assistant answers "Est-ce adapté à une famille de 5 ?".
-- [ ] Add a product to the cart, place a demo order with pickup: the order page shows a reference `DEMO-…`.
-- [ ] `/admin` → **Statistiques** shows non-zero counts after these steps.
-- [ ] `/admin` → **Diagnostic**, which shows everything this deployment reads, without any secret:
+- [x] The home page shows the "Démonstration" banner and photos.
+- [x] Searching `refrigirateur` (misspelt on purpose) finds refrigerators.
+- [x] A product page opens; the assistant answers "Est-ce adapté à une famille de 5 ?".
+- [x] Add a product to the cart, place a demo order with pickup: the order page shows a reference `DEMO-…`.
+- [x] `/admin` → **Statistiques** shows non-zero counts after these steps.
+- [x] `/admin` → **Diagnostic**, which shows everything this deployment reads, without any secret:
   - **Assistant:** if you set a Gemini key, the page shows "Assistant IA (Gemini)", "Clé GEMINI_API_KEY : présente", and **Tester Gemini** answers "Gemini répond (HTTP 200…)".
   - **Déploiement:** "Commit" is the first 7 characters of your latest pushed commit (compare with GitHub).
   - **Base de données:** "verify-full". "Adresse des étiquettes" shows "adresse publique correcte".
@@ -124,18 +124,22 @@ On your computer, at the production address:
    "Réfrigérateur 2 portes 450 L No Frost".
 2. Do these checks on your phone (camera app, mobile data rather than Wi-Fi if possible), and tick each one:
 
-- [ ] **Scan:** the camera recognises the code. The address shown starts with your production address, then `/q/`.
-- [ ] **Right product, store mode:** the fridge page opens with the "Mode magasin" banner.
-- [ ] **Assistant:** "Poser une question sur ce produit" goes to the assistant; it answers.
-- [ ] **Store mode is kept:** open another product from the page; the banner is still there.
-- [ ] **Back online keeps your choices:** add a favourite and a cart item, choose "Passer en ligne": the banner disappears,
+- [x] **Scan:** the camera recognises the code. The address shown starts with your production address, then `/q/`.
+- [x] **Right product, store mode:** the fridge page opens with the "Mode magasin" banner.
+- [x] **Assistant:** "Poser une question sur ce produit" goes to the assistant; it answers.
+- [x] **Store mode is kept:** open another product from the page; the banner is still there.
+- [x] **Back online keeps your choices:** add a favourite and a cart item, choose "Passer en ligne": the banner disappears,
       and the favourite and cart are still there.
-- [ ] **Scan is counted:** in `/admin/qr` on the computer, that label's scan count went up.
-- [ ] **Deactivated label:** deactivate one label in `/admin/qr`, then scan it: a clear page explains that the label was removed
+- [x] **Scan is counted:** in `/admin/qr` on the computer, that label's scan count went up.
+- [x] **Deactivated label:** deactivate one label in `/admin/qr`, then scan it: a clear page explains that the label was removed
       and offers a search. Reactivate it afterwards.
-- [ ] **Admin change shows in both modes:** in `/admin/products`, change the fridge price. Reload the page on the phone
+- [x] **Admin change shows in both modes:** in `/admin/products`, change the fridge price. Reload the page on the phone
       (store mode) and on the computer (online): both show the new price. Restore the old price.
-- [ ] **In-app scanner:** on the site, open **Scanner** in the bottom bar, allow the camera, and scan another label.
+- [x] **In-app scanner:** on the site, open **Scanner** in the bottom bar, allow the camera, and scan another label.
+
+> **Validation record (2026-12-14):** every check in parts E and F passed on the production site
+> (https://boncoin-theta.vercel.app), including the in-app scanner on a real iPhone after the compatibility fix. The results and the
+> problems fixed on the way are recorded in `IMPLEMENTATION_PLAN.md` ("Final production validation").
 
 ## Part G · Tell me how it went
 
