@@ -62,7 +62,7 @@ Le journal des preuves (commandes lancées, résultats, revues) est dans `IMPLEM
 | Étiquettes QR → fiche en mode magasin (bandeau, zone indicative, assistant mis en avant), scanner par caméra ou par référence | `/q/CODE`, `/scanner` |
 | « Demander un vendeur » en mode magasin : confirmation explicite, file de démonstration (personne n'est prévenu), sans donnée personnelle | fiche en mode magasin, `/admin/demandes` |
 | Assistant contextuel (français, darija, arabe) sur les fiches et la recherche, réponses tirées du catalogue | fiche produit, `/search` |
-| Admin : produits (prix, prix barré, stock par magasin, statut), étiquettes QR (créer, réaffecter, désactiver, PNG/SVG, planche à imprimer, alerte si l'adresse imprimée est locale), demandes de vendeur, statistiques réelles et anonymes | `/admin` |
+| Admin : produits (prix, prix barré, stock par magasin, statut), étiquettes QR (créer, réaffecter, désactiver, PNG/SVG, planche à imprimer, alerte si l'adresse imprimée est locale), demandes de vendeur, commandes de démonstration (recherche par référence, nom ou téléphone, détail des articles et coordonnées), statistiques réelles et anonymes | `/admin`, `/admin/commandes` |
 | Crédits photo et licences | `/credits` |
 
 ## Règles de la démo

@@ -84,7 +84,10 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin/ana
                   <Split online={m.online} store={m.store} />
                   {m.type === "CHECKOUT_DEMO" && (
                     <p className="mt-1 text-sm tabular-nums">
-                      {plural(a.orders.count, "commande encore en base", "commandes encore en base")} · {formatPrice(a.orders.totalMinor)} fictifs
+                      {plural(a.orders.count, "commande encore en base", "commandes encore en base")} · {formatPrice(a.orders.totalMinor)} fictifs ·{" "}
+                      <Link href="/admin/commandes" className="underline underline-offset-4">
+                        voir les commandes
+                      </Link>
                     </p>
                   )}
                   <p className="mt-2 text-sm text-muted">{m.help}</p>

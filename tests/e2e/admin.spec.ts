@@ -1,7 +1,7 @@
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 import "dotenv/config";
 import { demoQrCode } from "../../src/lib/qr/demo-codes";
-import { deleteLabel, productPrice } from "./db";
+import { deleteLabel, deleteOrder, insertDemoOrder, productPrice } from "./db";
 
 const expect = baseExpect.configure({ timeout: 10_000 });
 const EMAIL = (process.env.ADMIN_EMAIL || "admin@demo.local").toLowerCase();
@@ -22,7 +22,7 @@ async function signIn(page: Page, path = "/admin/products") {
 
 test.describe("read-only (all devices)", () => {
   test("admin pages need a session; the login returns to the page asked for", async ({ page, request }) => {
-    for (const path of ["/admin", "/admin/products", `/admin/products/${LAMP.id}`, "/admin/qr", "/admin/demandes", "/admin/diagnostic", `/admin/qr/${demoQrCode("BC-0034")}/svg`]) {
+    for (const path of ["/admin", "/admin/products", `/admin/products/${LAMP.id}`, "/admin/qr", "/admin/demandes", "/admin/commandes", "/admin/diagnostic", `/admin/qr/${demoQrCode("BC-0034")}/svg`]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(307);
       expect(res.headers().location, path).toMatch(/\/admin\/login/);
@@ -34,7 +34,7 @@ test.describe("read-only (all devices)", () => {
     await signIn(page, `/admin/products/${LAMP.id}`);
     await expect(page).toHaveURL(`/admin/products/${LAMP.id}`);
     // The admin header fits on phones too (no sideways scrolling).
-    for (const path of ["/admin/products", "/admin/qr", "/admin/demandes", "/admin/analytics"]) {
+    for (const path of ["/admin/products", "/admin/commandes", "/admin/qr", "/admin/demandes", "/admin/analytics"]) {
       await page.goto(path);
       await expect(page.getByRole("navigation", { name: "Administration" })).toBeVisible();
       expect(await page.evaluate("document.documentElement.scrollWidth - innerWidth"), path).toBeLessThanOrEqual(0);
@@ -179,6 +179,38 @@ test.describe("changes (desktop only, in order)", () => {
       await expect(page.locator("main")).toContainText(code);
     } finally {
       await deleteLabel(code);
+    }
+  });
+
+  test("orders: the list shows demo orders newest first, finds them by reference, name or phone, and shows their details", async ({ page }) => {
+    const reference = `DEMO-T${(process.pid % 100000).toString(36).toUpperCase()}`;
+    await insertDemoOrder({ reference, name: "Salma Testeuse", phone: "0612345678", fulfillment: "DELIVERY", city: "Agadir", address: "12 rue des Essais" });
+    try {
+      await signIn(page, "/admin/commandes");
+      await expect(page.getByRole("heading", { level: 1, name: "Commandes de démonstration" })).toBeVisible();
+      for (const query of [reference, "salma test", "06 12 34 56", "+212 6 12 34 56 78"]) {
+        await page.getByLabel("Rechercher").fill(query);
+        await page.getByRole("button", { name: "Rechercher" }).click();
+        const order = page.getByRole("listitem").filter({ hasText: reference });
+        await expect(order, query).toHaveCount(1);
+      }
+      const order = page.getByRole("listitem").filter({ hasText: reference });
+      await expect(order).toContainText("Livraison");
+      await expect(order).toContainText("2 articles");
+      await order.getByText("Voir le détail").click();
+      await expect(order.getByRole("table")).toContainText("Réfrigérateur 2 portes 450 L No Frost");
+      await expect(order.getByRole("table")).toContainText("BC-0034");
+      await expect(order).toContainText("06 12 34 56 78");
+      await expect(order).toContainText("12 rue des Essais, Agadir");
+      // A page number past the end shows the last page, not an empty list.
+      await page.goto(`/admin/commandes?q=${encodeURIComponent(reference)}&page=7`);
+      await expect(page.getByRole("listitem").filter({ hasText: reference })).toHaveCount(1);
+      // A search that matches nothing says so.
+      await page.getByLabel("Rechercher").fill("ZZZ-INCONNU");
+      await page.getByRole("button", { name: "Rechercher" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Aucune commande ne correspond" })).toBeVisible();
+    } finally {
+      await deleteOrder(reference);
     }
   });
 

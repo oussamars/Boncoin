@@ -6,6 +6,7 @@ import { cx } from "@/components/ui/cx";
 
 const items = [
   { href: "/admin/products", label: "Produits" },
+  { href: "/admin/commandes", label: "Commandes" },
   { href: "/admin/qr", label: "Étiquettes QR" },
   { href: "/admin/demandes", label: "Demandes" },
   { href: "/admin/analytics", label: "Statistiques" },

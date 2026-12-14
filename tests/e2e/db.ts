@@ -101,3 +101,19 @@ export async function assistanceEventsFor(sessionId: string): Promise<number> {
   const { rows } = await pool.query(`SELECT count(*)::int AS n FROM "Event" WHERE type = 'ASSISTANCE_REQUEST' AND "sessionId" = $1`, [sessionId]);
   return rows[0].n;
 }
+
+/** A demo order written directly (admin list tests); returns its id for cleanup. */
+export async function insertDemoOrder(o: { reference: string; name: string; phone: string; fulfillment: "PICKUP" | "DELIVERY"; city?: string; address?: string }) {
+  const id = `ord_test_${o.reference.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+  await pool.query(
+    `INSERT INTO "Order" (id, reference, status, fulfillment, "customerName", "customerPhone", city, "addressLine", "subtotalMinor", "totalMinor", currency, "isDemo", "createdAt")
+     VALUES ($1, $2, 'DEMO_CONFIRMED', $3, $4, $5, $6, $7, 1298000, 1298000, 'MAD', true, now())`,
+    [id, o.reference, o.fulfillment, o.name, o.phone, o.city ?? null, o.address ?? null],
+  );
+  await pool.query(
+    `INSERT INTO "OrderItem" (id, "orderId", "productId", title, sku, "unitPriceMinor", quantity, "lineTotalMinor")
+     VALUES ($1, $2, 'p_bc0034', 'Réfrigérateur 2 portes 450 L No Frost', 'BC-0034', 649000, 2, 1298000)`,
+    [`${id}_1`, id],
+  );
+  return id;
+}
