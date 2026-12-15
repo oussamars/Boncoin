@@ -121,3 +121,18 @@ test("product page: specs show the first rows, the rest (with the reference) unf
   await specs.getByText("Masquer les autres caractéristiques").click();
   await expect(specs.getByText("Niveau sonore", { exact: true })).toBeHidden();
 });
+
+test("phones: home sections are swipeable rails, not long stacked grids", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "Phone layout");
+  await page.goto("/");
+  for (const title of ["Nos rayons", "Nouveautés", "Par pièce", "Un salon qui change, sans tout changer", "Vos projets"]) {
+    const list = page.getByRole("heading", { name: title, level: 2 }).locator("xpath=ancestor::section[1]").locator("ul").filter({ has: page.locator("li") }).first();
+    const [a, b] = await list.locator(":scope > li").evaluateAll((items) => items.slice(0, 2).map((li) => li.getBoundingClientRect().toJSON()));
+    expect(Math.abs(a.top - b.top), title).toBeLessThan(2); // side by side
+    expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth), title).toBe(true); // more to swipe
+  }
+  expect(await page.evaluate("document.documentElement.scrollWidth - innerWidth")).toBeLessThanOrEqual(0);
+  // An index page keeps every collection visible: no rail on /pieces.
+  await page.goto("/pieces");
+  expect(await page.evaluate(`[...document.querySelectorAll("main ul")].filter((u) => getComputedStyle(u).overflowX === "auto").length`)).toBe(0);
+});

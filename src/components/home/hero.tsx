@@ -37,7 +37,7 @@ export function Hero({ image, hotspots }: { image: CatalogImage | null; hotspots
 
       <HeroFigure image={image} hotspots={hotspots} />
 
-      <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:pb-4">
+      <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:pb-4">
         <p className="mt-4 max-w-md text-[1.0625rem] text-muted lg:mt-6">
           Décoration, électroménager, cuisine, salle de bain et jardin : tout le magasin de Tassila, à parcourir et comparer avant de venir.
         </p>
@@ -49,10 +49,11 @@ export function Hero({ image, hotspots }: { image: CatalogImage | null; hotspots
             Voir l&apos;électroménager
           </Link>
         </div>
-        <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted">Essayez la recherche :</span>
+        {/* Phones: one line that scrolls sideways instead of wrapping into a second block. */}
+        <div className="-mx-4 mt-6 flex items-center gap-2 overflow-x-auto px-4 pb-1 text-sm no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          <span className="shrink-0 text-muted">Essayez la recherche :</span>
           {tries.map((t) => (
-            <Link key={t.q} href={`/search?q=${encodeURIComponent(t.q)}`} className="inline-flex min-h-9 items-center rounded-(--radius-control) border border-line bg-white px-3 font-medium hover:border-ink">
+            <Link key={t.q} href={`/search?q=${encodeURIComponent(t.q)}`} className="inline-flex min-h-11 shrink-0 items-center rounded-(--radius-control) border border-line bg-white px-3 font-medium hover:border-ink">
               {t.label}
             </Link>
           ))}

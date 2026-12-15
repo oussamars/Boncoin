@@ -53,24 +53,26 @@ export default async function HomePage() {
 
       <Container as="section" className="mt-16 lg:mt-24">
         <SectionHeader id="pieces" title="Par pièce" description="Partez de la pièce à aménager, on s'occupe de rassembler les produits." href="/pieces" linkLabel="Pièces et projets" />
-        <CollectionTiles collections={rooms} />
+        <CollectionTiles collections={rooms} rail />
       </Container>
 
       {decorStory && (
         <Container as="section" className="mt-16 lg:mt-24">
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-5">
-              <Frame image={decorStory.image} label={decorStory.title} ratio="4/5" sizes="(min-width: 1024px) 40vw, 100vw" />
+              {/* Phones: a shorter photo, so the products come into view sooner. */}
+              <Frame image={decorStory.image} label={decorStory.title} ratio="4/5" className="max-lg:aspect-[4/3]" sizes="(min-width: 1024px) 40vw, 100vw" />
             </div>
-            <div className="flex flex-col lg:col-span-7">
+            <div className="flex min-w-0 flex-col lg:col-span-7">
               <h2 id="deco" className="type-h2">Un salon qui change, sans tout changer</h2>
               <p className="mt-3 max-w-xl text-muted">
                 Un miroir, une lampe, un tapis : quelques pièces bien choisies suffisent à transformer une pièce.
               </p>
-              <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5">
+              {/* Phones: one swipeable row, like the other rails; a 2 × 2 grid from lg. */}
+              <ul className="-mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 no-scrollbar sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:mt-8 lg:grid lg:grid-cols-2 lg:gap-x-5 lg:gap-y-8 lg:overflow-visible lg:px-0">
                 {decor.map((p) => (
-                  <li key={p.id} className="flex">
-                    <ProductCard product={p} sizes="(min-width: 1024px) 28vw, calc((100vw - 48px) / 2)" />
+                  <li key={p.id} className="flex w-[46%] shrink-0 snap-start xs:w-[44%] sm:w-[31%] lg:w-auto">
+                    <ProductCard product={p} sizes="(min-width: 1024px) 28vw, (min-width: 640px) calc((100vw - 48px) * 0.31), (min-width: 400px) calc((100vw - 32px) * 0.44), calc((100vw - 32px) * 0.46)" />
                   </li>
                 ))}
               </ul>
@@ -97,7 +99,7 @@ export default async function HomePage() {
 
       <Container as="section" className="mt-16 lg:mt-24">
         <SectionHeader id="projets" title="Vos projets" description="Des sélections prêtes à comparer pour les travaux les plus courants." />
-        <CollectionTiles collections={projects} variant="project" />
+        <CollectionTiles collections={projects} variant="project" rail />
       </Container>
 
       {store && (

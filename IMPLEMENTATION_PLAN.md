@@ -647,3 +647,14 @@ Boncoin's colours, typeface and demo labels are kept. Tranches, in order: A → 
 - **Code review:** 1 finding, fixed: the compare button was missing for products without variants.
 - **Results:** lint 0, typecheck pass, unit 153/153, `npm run test:e2e:prod` ×2: 236 pass, 0 failed, 0 server errors.
 
+### 2026-12-15 · Redesign C: home page
+- **Phone rails:** "Par pièce", "Vos projets" and the "Un salon qui change" products are now horizontal rails on phones (grids from md/lg), like "Nos rayons" and "Nouveautés".
+  `CollectionTiles` takes an opt-in `rail` prop, so `/pieces`, an index, keeps every collection visible in a grid.
+- **Decor story photo:** 4:3 below lg (4:5 kept on desktop).
+- **Hero search suggestions:** one line that scrolls sideways on phones, with chips raised from 36 to 44 px (the touch-target rule). `min-w-0` on the grid columns that hold
+  these rows prevents sideways page scrolling, checked at 320 and 360 px.
+- **Home height on a phone:** 9,165 → 6,464 px (−30%). Desktop layout is unchanged, with 0 overflow.
+- **Tests:** new e2e on phones. The 5 home sections are rails (items side by side, more to swipe, no page overflow), and `/pieces` has no rail.
+- **Code review:** 2 findings, fixed: the rail leaked into `/pieces`, and grid items lacked `min-w-0`.
+- **Results:** lint 0, typecheck pass, unit 153/153, `npm run test:e2e:prod` ×2: 237 pass, 0 failed, 0 server errors.
+
