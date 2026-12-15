@@ -13,6 +13,9 @@ Source of truth: `BONCOIN_PROJECT_BRIEF_V2.md`. Statuses: ☐ todo · ◐ in pro
 | ui-ux-pro-max | github.com/nextlevelbuilder/ui-ux-pro-max-skill @ `d638695` (v2.15.0, MIT) | `.claude/skills/` | ☑ reviewed (local stdlib Python only, no network calls) and copied without test folders; `search.py` verified |
 | react-best-practices | github.com/vercel-labs/agent-skills @ `18e8440` | `.claude/skills/` | ☑ copied (markdown rules only) |
 | web-design-guidelines | github.com/vercel-labs/agent-skills @ `18e8440` | `.claude/skills/` | ☑ copied (markdown rules only) |
+| hallmark (design redesign, 2026-12-15) | github.com/Nutlope/hallmark @ `04977e15f3df` (v2.0.0, MIT, Together AI) | `.claude/skills/` | ☑ reviewed and copied **without** `scripts/install.mjs`, `install-hook.mjs` and `lint-hook.mjs` (they write to `~/.claude` and add an edit hook). Local `sloplint.mjs` analysis only; `imagegen.mjs` (paid Together API) stays unused because no key is set |
+| unslop (design redesign, 2026-12-15) | github.com/heydamir/unslop @ `896748a3220f` (CC BY 4.0, Damir Sokolovsky) | `.claude/skills/` | ☑ reviewed and copied with its LICENSE (attribution kept). Optional scripts: local Chrome snapshots and story videos only; paid image generation not used |
+| astryx, 21st Magic MCP, hairline | Meta / 21st.dev / lucasmarkes | — | **Not installed (owner decision, 2026-12-15)**: Astryx is a StyleX React design system, so adopting it means rewriting every component; 21st Magic needs an account and paid generation, and sends code to 21st.dev; Hairline (illustrations) is not needed |
 | code-review / code-simplifier plugins | — | — | **Skipped on purpose**: the built-in `/code-review` and `/simplify` skills cover them, and the brief asks to avoid duplicate tools |
 
 Skills were copied after source review instead of running `npx skills add`, to avoid running a third-party installer
