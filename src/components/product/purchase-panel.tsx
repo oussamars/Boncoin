@@ -11,6 +11,7 @@ import { StockLine } from "@/components/ui/stock-line";
 import { cx } from "@/components/ui/cx";
 import { StickyActionBar, useOutOfView } from "@/components/ui/sticky-action-bar";
 import { formatPrice } from "@/lib/money";
+import { CompareButton } from "./compare-button";
 import { FavoriteButton } from "./favorite-button";
 
 interface PurchasePanelProps {
@@ -28,7 +29,10 @@ export function PurchasePanel(props: PurchasePanelProps) {
       <div className="space-y-3">
         <p className="font-semibold">Produit indisponible</p>
         <p className="text-sm text-muted">Aucune version de ce produit n&apos;est proposée à la vente pour le moment.</p>
-        <FavoriteButton productId={props.productId} title={props.title} withLabel />
+        <div className="grid grid-cols-2 gap-3">
+          <FavoriteButton productId={props.productId} title={props.title} withLabel />
+          <CompareButton productId={props.productId} title={props.title} variant="panel" />
+        </div>
       </div>
     );
   return <PurchasePanelInner {...props} />;
@@ -118,7 +122,12 @@ function PurchasePanelInner({ productId, title, variants, compareAtMinor, basePr
         >
           {soldOut ? "Épuisé" : "Ajouter au panier"}
         </button>
+      </div>
+
+      {/* Secondary actions side by side, under the one primary action. */}
+      <div className="grid grid-cols-2 gap-3">
         <FavoriteButton productId={productId} title={title} withLabel />
+        <CompareButton productId={productId} title={title} variant="panel" />
       </div>
 
       <div aria-live="polite">

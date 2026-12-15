@@ -634,3 +634,16 @@ Boncoin's colours, typeface and demo labels are kept. Tranches, in order: A → 
 - **Results:** lint 0, typecheck pass, unit 153/153 (new `card-spec.test.ts`), `npm run test:e2e:prod` ×2: 234 pass, 0 failed, 0 server errors (the comparison
   specs exercise the new icon).
 
+### 2026-12-15 · Redesign D: product page
+- **Actions:** one primary row (quantity, then "Ajouter au panier"), then "Enregistrer" and "Comparer" side by side at equal width. Before, they were a heart in the row
+  plus a full-width compare button under the panel. Products without a sellable variant keep both buttons.
+- **Specs:** the first 6 rows are shown, and the rest, with the reference, sits in a native `<details>` ("Voir toutes les caractéristiques (N)"), which works without JavaScript.
+- **Page height:** the fridge page on a phone goes from 5,988 to 5,675 px before unfolding.
+- **Not done, on purpose:**
+  - Swipe gallery: 0 of the 70 products with photos have more than one, so it would be dead code. It is kept for when the shop supplies photo sets.
+  - Folding the assistant notice: it is already one short line, and it is the privacy notice a shopper needs before sending a question (Gemini,
+    possible errors, question sent to Google).
+- **Tests:** new e2e for the folded specs (hidden rows, unfolding, the reference inside).
+- **Code review:** 1 finding, fixed: the compare button was missing for products without variants.
+- **Results:** lint 0, typecheck pass, unit 153/153, `npm run test:e2e:prod` ×2: 236 pass, 0 failed, 0 server errors.
+

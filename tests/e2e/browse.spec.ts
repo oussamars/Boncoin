@@ -109,3 +109,15 @@ test("phones: every form field is at least 16 px, so iOS Safari does not zoom on
   }
   expect(small).toEqual([]);
 });
+
+test("product page: specs show the first rows, the rest (with the reference) unfolds on demand", async ({ page }) => {
+  await page.goto("/products/refrigerateur-2-portes-450l-no-frost");
+  const specs = page.getByRole("region", { name: "Caractéristiques" });
+  await expect(specs.getByText("Type", { exact: true })).toBeVisible();
+  await expect(specs.getByText("Niveau sonore", { exact: true })).toBeHidden();
+  await specs.getByText(/Voir toutes les caractéristiques \(\d+\)/).click();
+  await expect(specs.getByText("Niveau sonore", { exact: true })).toBeVisible();
+  await expect(specs.getByText("BC-0034", { exact: true })).toBeVisible();
+  await specs.getByText("Masquer les autres caractéristiques").click();
+  await expect(specs.getByText("Niveau sonore", { exact: true })).toBeHidden();
+});
