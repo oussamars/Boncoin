@@ -622,3 +622,15 @@ Boncoin's colours, typeface and demo labels are kept. Tranches, in order: A → 
 - **Results:** lint 0 (vendored `.claude/**` skills are now excluded from ESLint), typecheck pass, unit 150/150, `npm run test:e2e:prod` ×2: 234 pass,
   0 failed, 0 server errors.
 
+### 2026-12-15 · Redesign B: compact product cards
+- **Card:** photo, title, one quiet spec line, then price and stock. The "brand · category" line and the "Comparer" link under each card are gone.
+- **Compare:** a round icon on the photo, under the favourite heart. It keeps a 44 px target and the accessible name "Comparer : <title>" or "Comparé : <title>",
+  and it turns navy with a check once selected. The fifth-product refusal note now shows over the photo (`role="status"`).
+- **Spec line:** `cardSpec()` (`src/lib/catalog/card-spec.ts`) keeps only the key specs the title does not already say, at most two, joined with commas.
+  It compares whole terms ("60 cm" is not in "160 cm") with spaces normalised. Examples: "Réfrigérateur combiné 340 L No Frost" → "Classe A+";
+  "Réfrigérateur rétro 260 L" → no line.
+- **Card height on a phone:** about 420 px before, 351–379 px after.
+- **Code review:** 1 finding, fixed: substring matching dropped real specs ("60 cm" in "160 cm"). Unit tests now cover it.
+- **Results:** lint 0, typecheck pass, unit 153/153 (new `card-spec.test.ts`), `npm run test:e2e:prod` ×2: 234 pass, 0 failed, 0 server errors (the comparison
+  specs exercise the new icon).
+

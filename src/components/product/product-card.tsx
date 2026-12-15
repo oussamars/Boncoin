@@ -4,6 +4,7 @@ import { Frame } from "@/components/ui/frame";
 import { Price } from "@/components/ui/price";
 import { StockLine } from "@/components/ui/stock-line";
 import { Tag } from "@/components/ui/tag";
+import { cardSpec } from "@/lib/catalog/card-spec";
 import { CompareButton } from "./compare-button";
 import { FavoriteButton } from "./favorite-button";
 
@@ -18,6 +19,7 @@ interface ProductCardProps {
 export function ProductCard({ product, sizes = "(min-width: 1200px) 22vw, (min-width: 768px) 30vw, 46vw", priority, hrefSuffix = "" }: ProductCardProps) {
   const href = `/products/${product.slug}${hrefSuffix}`;
   const discounted = !!product.compareAtMinor && product.compareAtMinor > product.priceMinor;
+  const spec = cardSpec(product.title, product.summary);
   return (
     <article className="group relative flex w-full flex-col">
       <div className="relative">
@@ -35,23 +37,19 @@ export function ProductCard({ product, sizes = "(min-width: 1200px) 22vw, (min-w
           {discounted && <Tag tone="promo">Promo</Tag>}
         </div>
         <FavoriteButton productId={product.id} title={product.title} className="absolute top-1.5 end-1.5 z-10" />
+        <CompareButton productId={product.id} title={product.title} variant="icon" className="top-13 end-1.5" />
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 pt-3">
-        <p className="text-[0.8125rem] text-muted">
-          {product.brand ? `${product.brand} · ` : ""}
-          {product.category.name}
-        </p>
+      <div className="flex flex-1 flex-col gap-1 pt-3">
         <h3 className="text-[0.9375rem] leading-snug font-semibold sm:text-base">
           <Link href={href} className="line-clamp-2 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">
             {product.title}
           </Link>
         </h3>
-        {product.summary && <p className="line-clamp-1 text-[0.8125rem] text-muted">{product.summary}</p>}
-        <div className="mt-auto flex flex-col gap-1 pt-1.5">
+        {spec && <p className="line-clamp-1 text-[0.8125rem] text-muted">{spec}</p>}
+        <div className="mt-auto flex flex-col gap-1 pt-2">
           <Price priceMinor={product.priceMinor} maxPriceMinor={product.maxPriceMinor} compareAtMinor={product.compareAtMinor} />
           <StockLine stock={product.stock} className="text-[0.8125rem]!" />
         </div>
-        <CompareButton productId={product.id} title={product.title} className="-mb-2" />
       </div>
     </article>
   );
