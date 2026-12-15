@@ -16,7 +16,7 @@ const itemClass = "relative flex min-h-14 flex-1 flex-col items-center justify-c
 function Badge({ value }: { value: number }) {
   if (!value) return null;
   return (
-    <span className="absolute -top-1.5 start-[calc(50%+4px)] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-yellow px-1 text-[0.6875rem] font-bold text-ink tabular-nums">
+    <span className="absolute -top-1.5 start-[calc(50%+4px)] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-navy px-1 text-[0.6875rem] font-bold text-white tabular-nums ring-2 ring-paper">
       {value}
     </span>
   );

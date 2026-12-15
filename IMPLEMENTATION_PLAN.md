@@ -669,3 +669,27 @@ Boncoin's colours, typeface and demo labels are kept. Tranches, in order: A → 
 - **Code review:** 0 findings.
 - **Results:** lint 0, typecheck pass, unit 153/153, `npm run test:e2e:prod` ×2: 238 pass, 0 failed, 0 server errors.
 
+### 2026-12-15 · Redesign F: consistency pass, and the result of the redesign
+- **Spacing:** no off-scale values. The few pixel values are container widths, table minimum widths and the 18 px badge, and the half steps only appear inside small controls.
+- **Radius:** loading skeletons use `--radius-control` (they used a raw `rounded` of the same 4 px). Bottom sheets use a new `--radius-sheet` token (10 px), which replaces a raw
+  `rounded-t-[10px]`.
+- **Yellow:** the cart and favourites count badges move to navy with white figures and a paper ring. The design system reserves yellow for promo tags, the store badge and the
+  losange, and "a count" is none of these. All other yellow uses are price, discount, store or brand moments.
+- **`DESIGN_SYSTEM.md`:** updated with the sheet radius, the badge rule, the current product card, and the phone patterns (sticky action bar, rails, folds, one primary action).
+- **Final audit (production build):** 10 pages at 360/390/768/1440, with no horizontal overflow. Phone page heights before → after the redesign:
+
+| Page | Before | After |
+|---|---|---|
+| Home | 9,165 px | 6,006 px (−34%) |
+| Category | 2,654 px | 2,155 px (−19%) |
+| Search | 3,127 px | 2,629 px (−16%) |
+| Product | 5,988 px | 5,316 px (−11%) |
+| Cart | 2,108 px | 1,830 px (−13%) |
+| Scanner | 2,147 px | 1,788 px (−17%) |
+
+- **Code review:** 0 findings.
+- **Results:**
+  - lint 0, typecheck pass, unit 153/153;
+  - `npm run test:e2e:prod` pass 2: 238 pass, 0 failed, 0 server errors;
+  - pass 1: 237 pass and 1 timeout while a page waited for Unsplash photos (the known flaky pattern; the test then passed 20/20 with `--repeat-each=10`).
+

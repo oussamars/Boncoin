@@ -196,14 +196,14 @@ function RelatedSections({ product }: { product: ProductDetailData }) {
 function ProductSkeleton() {
   return (
     <Container className="pt-5 lg:pt-8" >
-      <div aria-hidden className="h-8 w-64 rounded bg-sand" />
+      <div aria-hidden className="h-8 w-64 rounded-(--radius-control) bg-sand" />
       <div aria-hidden className="mt-5 grid gap-8 md:grid-cols-12 md:gap-8 lg:gap-12">
         <div className="aspect-[4/5] rounded-(--radius-frame) bg-sand md:col-span-6 lg:col-span-7" />
         <div className="space-y-4 md:col-span-6 lg:col-span-5">
-          <div className="h-10 w-3/4 rounded bg-sand" />
-          <div className="h-6 w-1/2 rounded bg-sand" />
-          <div className="h-24 rounded bg-sand" />
-          <div className="h-12 rounded bg-sand" />
+          <div className="h-10 w-3/4 rounded-(--radius-control) bg-sand" />
+          <div className="h-6 w-1/2 rounded-(--radius-control) bg-sand" />
+          <div className="h-24 rounded-(--radius-control) bg-sand" />
+          <div className="h-12 rounded-(--radius-control) bg-sand" />
         </div>
       </div>
       <p className="sr-only">Chargement du produit…</p>

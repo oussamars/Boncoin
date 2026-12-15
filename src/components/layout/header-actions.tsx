@@ -7,7 +7,7 @@ import { getDictionary } from "@/lib/i18n";
 function Count({ value, label }: { value: number; label: string }) {
   if (!value) return null;
   return (
-    <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow px-1 text-[0.75rem] font-bold text-ink tabular-nums">
+    <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-navy px-1 text-[0.75rem] font-bold text-white tabular-nums ring-2 ring-paper">
       {value}
       <span className="sr-only"> {label}</span>
     </span>

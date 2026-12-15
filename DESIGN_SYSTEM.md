@@ -75,7 +75,8 @@ No all-caps labels and no single-word accent colouring in headlines. Sentence ca
 - Spacing on a 4px base: 4, 8, 12, 16, 24, 32, 48, 64, 96.
 - Container: max 1360px; gutters 16px (mobile), 24px (tablet), 40px (desktop).
 - Grid: 4 columns mobile, 8 tablet, 12 desktop. Product grids: 2 columns from 360px, 3 from 768px, 4 from 1200px.
-- Radius: `2px` tags, `4px` inputs/buttons, `6px` image frames. Nothing larger: no pill-shaped cards, no 24px radii.
+- Radius: `2px` tags, `4px` inputs/buttons, `6px` image frames, `10px` bottom sheets (`--radius-sheet`: the category menu and filters,
+  top corners only). Nothing larger: no pill-shaped cards, no 24px radii. Round icon buttons over photos and count badges are circles.
   The only round elements are icon buttons (favorite) and the bottom-nav scan button.
 - Elevation: none on cards. Overlays (drawers, menus, autocomplete) use one shadow token `shadow-pop`.
 - Breakpoints: `sm 640`, `md 768`, `lg 1024`, `xl 1280`. Must look right at 360, 390, 768 and 1440.
@@ -100,13 +101,23 @@ The physical shop shelf label is the one strong idea, and it ties online and in-
   category access via the bottom nav "Catégories" sheet (accordion).
 - **Bottom nav (mobile)**: Accueil / Catégories / Scanner / Favoris / Panier, 56px tall, labels always visible,
   safe-area padding. Scanner sits in the centre in the brand navy.
-- **Product card**: image on `sand` at 4:5 ratio, `object-contain` for product shots; favorite button top-right
-  (44px hit area); below the image: brand/category in `muted` small text → title (2 lines max) → one key spec line
-  (e.g. "540 L · No Frost · A++") → price → stock line. No borders, no shadow, no ratings.
+- **Product card**: image on `sand` at 4:5 ratio; favourite (top-right) and compare (below it) as 44px round icons on the photo;
+  below the image: title (2 lines max), then one spec line the title does not already say (e.g. "No Frost, Classe A+", commas, no "·"),
+  then price, then stock line. No borders, no shadow, no ratings.
   Hover (pointer devices only): image shifts to `sand-deep`, title underlines.
 - **Buttons**: primary = navy fill / white text; secondary = ink outline; quiet = text + underline on hover.
   44px minimum height, 4px radius, sentence-case verbs ("Ajouter au panier", "Comparer").
 - **Tags**: 2px radius, 13px, 4px 8px padding. Variants: promo (yellow), store (yellow + losange), demo (outline), new (ink outline).
+- **Count badges** (cart, favourites): navy with white figures and a paper ring. They are not yellow: yellow means a price, a discount or the store.
+
+### Phone patterns (2026-12-15 redesign, Unslop audit)
+- **Sticky action bar** (`StickyActionBar`): the page's main action, fixed above the bottom navigation while the original cannot be
+  tapped (product page "Achat rapide", cart "Commander"). It is never shown twice, and it is a top-level landmark outside `<main>`.
+- **Product card**: photo, title, one spec line the title does not already say (`cardSpec`), price, stock. Favourite and compare are
+  44px round icons on the photo. No "brand · category" meta line.
+- **Rails**: home sections scroll sideways below md (snap, no scrollbar) and become grids from md. Index pages keep grids.
+- **Folds** (`<details>`): product specs past six rows, and the footer's "Rayons" and "Découvrir" on phones. They work without JavaScript.
+- **One primary action per block**, with secondary actions side by side under it (product page: "Enregistrer" and "Comparer").
 - **Stock line**: icon + text: "En stock" (success), "Plus que 3 en stock" (warning, threshold ≤ 3), "Épuisé" (danger).
   Demo stock is labelled as fictitious on the product page.
 - **Category tile**: photo 1:1 (mobile) / 4:5 (desktop) with the name *below* the image (no text over photos).

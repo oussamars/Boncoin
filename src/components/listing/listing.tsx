@@ -108,8 +108,8 @@ export function GridSkeleton() {
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i}>
             <div className="aspect-[4/5] animate-pulse rounded-(--radius-frame) bg-sand motion-reduce:animate-none" />
-            <div className="mt-3 h-4 w-3/4 rounded bg-sand" />
-            <div className="mt-2 h-4 w-1/2 rounded bg-sand" />
+            <div className="mt-3 h-4 w-3/4 rounded-(--radius-control) bg-sand" />
+            <div className="mt-2 h-4 w-1/2 rounded-(--radius-control) bg-sand" />
           </div>
         ))}
       </div>
@@ -121,9 +121,9 @@ export function GridSkeleton() {
 export function ListingSkeleton() {
   return (
     <Container className="pt-5 lg:pt-8" aria-busy>
-      <div aria-hidden className="h-8 w-48 rounded bg-sand" />
-      <div aria-hidden className="mt-4 h-11 w-72 max-w-full rounded bg-sand" />
-      <div aria-hidden className="mt-3 h-5 w-[32rem] max-w-full rounded bg-sand" />
+      <div aria-hidden className="h-8 w-48 rounded-(--radius-control) bg-sand" />
+      <div aria-hidden className="mt-4 h-11 w-72 max-w-full rounded-(--radius-control) bg-sand" />
+      <div aria-hidden className="mt-3 h-5 w-[32rem] max-w-full rounded-(--radius-control) bg-sand" />
       <GridSkeleton />
       <span className="sr-only">Chargement des produits…</span>
     </Container>

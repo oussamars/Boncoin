@@ -21,6 +21,8 @@
   --radius-tag: 2px;
   --radius-control: 4px;
   --radius-frame: 6px;
+  /* Bottom sheets (category menu, filters): a touch rounder than cards. */
+  --radius-sheet: 10px;
 
   --shadow-pop: 0 12px 32px -12px rgb(32 33 36 / 0.28), 0 2px 6px rgb(32 33 36 / 0.08);
 
