@@ -8,12 +8,12 @@ test("home → category → product → cart, priced by the server", async ({ pa
   await page.getByRole("link", { name: /Réfrigérateur 2 portes 450 L No Frost/ }).first().click();
   await expect(page).toHaveURL(/\/products\/refrigerateur-2-portes-450l-no-frost/);
   await expect(page.getByText("Produit de démonstration").first()).toBeVisible();
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.locator("main").getByRole("button", { name: "Ajouter au panier" }).click();
   await expect(page.getByText("Ajouté au panier")).toBeVisible();
   await page.goto("/cart");
   await expect(page.getByRole("link", { name: "Réfrigérateur 2 portes 450 L No Frost", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Récapitulatif" })).toBeVisible();
-  await page.getByRole("link", { name: "Passer commande" }).click();
+  await page.locator("main").getByRole("link", { name: "Passer commande" }).click();
   await expect(page).toHaveURL("/checkout");
   await expect(page.getByRole("button", { name: /Valider la commande/ })).toBeEnabled();
   await page.goBack();

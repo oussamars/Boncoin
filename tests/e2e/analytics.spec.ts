@@ -34,7 +34,7 @@ test("online visit: one view per product and 30 minutes, add to cart, comparison
 
   // Seen again in the same session: still one view.
   await page.reload();
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.locator("main").getByRole("button", { name: "Ajouter au panier" }).click();
   await eventsOf(context, 2);
   await page.goto(`/compare?ids=${MIRROR.id},${SUN.id}`);
   const rows = await eventsOf(context, 4);

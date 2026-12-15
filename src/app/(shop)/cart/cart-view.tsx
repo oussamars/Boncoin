@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Minus, Plus, Trash2, TriangleAlert, X } from "lucide-react";
 import { MAX_QTY, restoreCartLine, setCartQuantity, type CartLine } from "@/lib/client/local-store";
 import { useCartQuote } from "@/lib/client/use-cart-quote";
+import { StickyActionBar, useOutOfView } from "@/components/ui/sticky-action-bar";
 import { cx } from "@/components/ui/cx";
 import { formatPrice } from "@/lib/money";
 import { buttonClass } from "@/components/ui/button";
@@ -129,21 +130,50 @@ function CartContent({ onRemove }: { onRemove: (r: Removed) => void }) {
             <div className="flex justify-between text-muted"><dt>Livraison</dt><dd>À confirmer</dd></div>
             <div className="flex justify-between border-t border-sand-deep pt-3 text-lg font-bold"><dt>Total</dt><dd className="type-price">{formatPrice(quote.subtotalMinor)}</dd></div>
           </dl>
-          {lines.some((l) => l.issue) ? (
-            <>
-              <button type="button" disabled aria-describedby="checkout-note" className={buttonClass("primary", "lg", "mt-5 w-full")}>
-                Passer commande
-              </button>
-              <p id="checkout-note" className="mt-3 text-sm text-warning">Ajustez les articles signalés pour continuer.</p>
-            </>
-          ) : (
-            <Link href="/checkout" className={buttonClass("primary", "lg", "mt-5 w-full")}>
-              Passer commande
-            </Link>
-          )}
+          <CheckoutAction blocked={lines.some((l) => l.issue)} totalMinor={quote.subtotalMinor} count={count} stale={stale} />
           <p className="mt-3 text-sm text-muted">Commande de démonstration, sans paiement. Prix et stock sont recalculés par le serveur.</p>
         </div>
       </aside>
     </div>
+  );
+}
+
+/** "Passer commande", and on phones the same action fixed above the bottom bar while the summary is off screen. */
+function CheckoutAction({ blocked, totalMinor, count, stale }: { blocked: boolean; totalMinor: number; count: number; stale: boolean }) {
+  const [action, actionOut] = useOutOfView<HTMLDivElement>();
+  return (
+    <>
+      <div ref={action}>
+        {blocked ? (
+          <>
+            <button type="button" disabled aria-describedby="checkout-note" className={buttonClass("primary", "lg", "mt-5 w-full")}>
+              Passer commande
+            </button>
+            <p id="checkout-note" className="mt-3 text-sm text-warning">Ajustez les articles signalés pour continuer.</p>
+          </>
+        ) : (
+          <Link href="/checkout" className={buttonClass("primary", "lg", "mt-5 w-full")}>
+            Passer commande
+          </Link>
+        )}
+      </div>
+      <StickyActionBar show={actionOut} label="Commander">
+        <div className={cx("min-w-0 flex-1 transition-opacity", stale && "opacity-50")}>
+          <p className="text-sm text-muted">
+            Total · {count} article{count > 1 ? "s" : ""}
+          </p>
+          <p className="type-price text-lg leading-tight" dir="ltr">
+            {formatPrice(totalMinor)}
+          </p>
+        </div>
+        {blocked ? (
+          <span className="shrink-0 text-end text-sm text-warning">Articles à ajuster</span>
+        ) : (
+          <Link href="/checkout" className={buttonClass("primary", "md", "shrink-0")}>
+            Passer commande
+          </Link>
+        )}
+      </StickyActionBar>
+    </>
   );
 }

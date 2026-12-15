@@ -5,7 +5,7 @@ import { Wordmark } from "@/components/ui/wordmark";
 
 export function SiteFooter({ categories, store }: { categories: CategoryData[]; store: StoreData | null }) {
   return (
-    <footer className="mt-24 bg-navy-deep text-white max-lg:pb-24">
+    <footer className="mt-24 bg-navy-deep text-white max-lg:pb-24 max-lg:[html[data-buybar]_&]:pb-44">
       <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <Wordmark inverted />

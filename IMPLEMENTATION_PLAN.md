@@ -596,3 +596,29 @@ demonstration (`docs/PRESENTATION.md`).
 - The real systems (Shopify/ERP catalogue, real stock, policies, payment, delivery) and the pilot proposed in `docs/PRESENTATION.md`. These are out of scope for the
   demo (brief §12).
 
+## Phone-first redesign (2026-12-15, owner request)
+**Method:** the Unslop audit (`.claude/skills/unslop`). The direction was approved by the owner:
+- **Product:** the demo shop of Boncoin du Bricolage, used by families in Agadir.
+- **Character:** practical, warm, straight-talking.
+- **World:** the store aisle, with shelf labels and price tags.
+- **Moments:** the product photo with its price tag, and the home photo with its markers.
+- **Signature:** the yellow losange, reserved for price tags and in-store information.
+
+Boncoin's colours, typeface and demo labels are kept. Tranches, in order: A → B → D → C → E → F.
+
+### 2026-12-15 · Redesign A: phone purchase flow
+- **Product page:** below `lg`, a bar fixed above the bottom navigation ("Achat rapide": title, chosen variant, price and quantity, then "Ajouter au
+  panier", which becomes "Voir le panier" once added). It shows while the buy row cannot be tapped (off screen, or hidden under the sticky header or the bottom
+  navigation) and steps aside when it can. It shares the panel's state, so it adds exactly the chosen variant and quantity.
+- **Cart:** the same bar ("Commander": total, item count, then "Passer commande", or "Articles à ajuster" when the order is blocked).
+- **Shared component:** `StickyActionBar` and `useOutOfView` (`src/components/ui/sticky-action-bar.tsx`). The bar is portalled to the end of `<body>`, so it
+  is a top-level landmark outside `<main>`. While it shows, `<html data-buybar>` lifts the comparison tray and the end of the footer above it.
+- **Tests:**
+  - new `tests/e2e/mobile-buy.spec.ts`: the bar is visible on arrival; it stays while the row peeks under the navigation; it steps aside once the row
+    can be tapped; it adds `v_bc0034_02` × 2 after choosing Noir and quantity 2; it never covers the navigation; the cart bar leads to checkout;
+  - 6 existing locators scoped to `<main>`, so the duplicated action does not trip strict mode.
+- **Code review:** 2 findings, fixed: strict-mode duplicates in existing specs, and the bar hiding while the row was still under the navigation (the observer now
+  ignores the header and bottom areas).
+- **Results:** lint 0 (vendored `.claude/**` skills are now excluded from ESLint), typecheck pass, unit 150/150, `npm run test:e2e:prod` ×2: 234 pass,
+  0 failed, 0 server errors.
+

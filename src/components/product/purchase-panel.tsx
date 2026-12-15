@@ -9,6 +9,8 @@ import { buttonClass } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { StockLine } from "@/components/ui/stock-line";
 import { cx } from "@/components/ui/cx";
+import { StickyActionBar, useOutOfView } from "@/components/ui/sticky-action-bar";
+import { formatPrice } from "@/lib/money";
 import { FavoriteButton } from "./favorite-button";
 
 interface PurchasePanelProps {
@@ -44,6 +46,13 @@ function PurchasePanelInner({ productId, title, variants, compareAtMinor, basePr
   const maxQty = Math.max(1, Math.min(MAX_QTY, variant.stock.quantity));
   // The discount applies to the base price; size variants with their own price are shown without it.
   const compareAt = variant.priceMinor === basePriceMinor ? compareAtMinor : null;
+  // Phones: once the buy row is off screen (photo first, or scrolled to the specs), the same action stays at hand.
+  const [buyRow, buyRowOut] = useOutOfView<HTMLDivElement>();
+  const add = () => {
+    addToCart(variant.id, quantity);
+    track("ADD_TO_CART", [productId]);
+    setAdded(true);
+  };
 
   return (
     <div className="space-y-5">
@@ -89,7 +98,7 @@ function PurchasePanelInner({ productId, title, variants, compareAtMinor, basePr
 
       <StockLine stock={variant.stock} verbose />
 
-      <div className="flex flex-wrap items-stretch gap-3">
+      <div ref={buyRow} className="flex flex-wrap items-stretch gap-3">
         <div className="flex items-center rounded-(--radius-control) border border-line bg-white" role="group" aria-label="Quantité">
           <button type="button" disabled={soldOut || quantity <= 1} onClick={() => setQuantity((q) => q - 1)} className="flex size-12 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:text-muted/50">
             <Minus aria-hidden size={18} />
@@ -104,11 +113,7 @@ function PurchasePanelInner({ productId, title, variants, compareAtMinor, basePr
         <button
           type="button"
           disabled={soldOut}
-          onClick={() => {
-            addToCart(variant.id, quantity);
-            track("ADD_TO_CART", [productId]);
-            setAdded(true);
-          }}
+          onClick={add}
           className={buttonClass("primary", "lg", "min-w-48 flex-1")}
         >
           {soldOut ? "Épuisé" : "Ajouter au panier"}
@@ -126,6 +131,29 @@ function PurchasePanelInner({ productId, title, variants, compareAtMinor, basePr
           </p>
         )}
       </div>
+
+      <StickyActionBar show={buyRowOut} label="Achat rapide">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm text-muted">
+            {title}
+            {variants.length > 1 && optionName ? ` · ${variant.options[optionName]}` : ""}
+          </p>
+          <p className="type-price text-lg leading-tight" dir="ltr">
+            {formatPrice(variant.priceMinor)}
+            {quantity > 1 && <span className="ms-1.5 text-sm font-normal text-muted">× {quantity}</span>}
+          </p>
+        </div>
+        {added ? (
+          <Link href="/cart" className={buttonClass("secondary", "md", "shrink-0")}>
+            <Check aria-hidden size={18} className="text-success" />
+            Voir le panier
+          </Link>
+        ) : (
+          <button type="button" disabled={soldOut} onClick={add} className={buttonClass("primary", "md", "shrink-0")}>
+            {soldOut ? "Épuisé" : "Ajouter au panier"}
+          </button>
+        )}
+      </StickyActionBar>
     </div>
   );
 }

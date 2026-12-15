@@ -39,7 +39,7 @@ test("from the cart to a demo order: validation, pickup or delivery, confirmatio
   const unit = await productPrice(item.sku);
   await fillCart(page, [{ variantId: item.variantId, quantity: 2 }]);
   await page.goto("/cart");
-  await page.getByRole("link", { name: "Passer commande" }).click();
+  await page.locator("main").getByRole("link", { name: "Passer commande" }).click();
   await expect(page).toHaveURL("/checkout");
   await expect(page.getByText("Commande de démonstration.")).toBeVisible();
   const submit = page.getByRole("button", { name: /Valider la commande/ });

@@ -33,7 +33,7 @@ test("scanner explains an invalid reference inline", async ({ page }) => {
 
 test("cart explains a busy server and recovers on retry", async ({ page }) => {
   await page.goto("/products/miroir-led-rond-70");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.locator("main").getByRole("button", { name: "Ajouter au panier" }).click();
   let busy = true;
   await page.route("**/api/cart", (route) =>
     busy

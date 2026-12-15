@@ -50,7 +50,7 @@ test("the redirect is temporary, never cached, and records an anonymous scan", a
 test("store mode follows the visit, then switches back online keeping cart and favorites", async ({ page }) => {
   await page.goto(`/q/${code}`);
   await hydrated(page, "Ajouter au panier");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.locator("main").getByRole("button", { name: "Ajouter au panier" }).click();
   await page.getByRole("button", { name: /Enregistrer/ }).first().click();
 
   // Browsing on: the banner stays, and other products show the store block.
