@@ -136,3 +136,17 @@ test("phones: home sections are swipeable rails, not long stacked grids", async 
   await page.goto("/pieces");
   expect(await page.evaluate(`[...document.querySelectorAll("main ul")].filter((u) => getComputedStyle(u).overflowX === "auto").length`)).toBe(0);
 });
+
+test("phones: the footer folds its link lists, keeps the store visible, and follows the store block without a gap", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "Phone layout");
+  await page.goto("/");
+  const footer = page.locator("footer");
+  const cuisine = footer.getByRole("link", { name: "Cuisine", exact: true });
+  await expect(cuisine).toBeHidden();
+  await expect(footer.getByText("Zone Industrielle Tassila", { exact: false })).toBeVisible();
+  await footer.locator("summary", { hasText: "Rayons" }).click();
+  await expect(cuisine).toBeVisible();
+  expect((await cuisine.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  const gap = await page.evaluate(`(() => { const s = document.querySelector('section[aria-labelledby="store-title"]'); return Math.round(document.querySelector("footer").getBoundingClientRect().top - s.getBoundingClientRect().bottom); })()`);
+  expect(gap).toBe(0);
+});

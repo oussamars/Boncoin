@@ -658,3 +658,14 @@ Boncoin's colours, typeface and demo labels are kept. Tranches, in order: A → 
 - **Code review:** 2 findings, fixed: the rail leaked into `/pieces`, and grid items lacked `min-w-0`.
 - **Results:** lint 0, typecheck pass, unit 153/153, `npm run test:e2e:prod` ×2: 237 pass, 0 failed, 0 server errors.
 
+### 2026-12-15 · Redesign E: footer on phones
+- **Fold:** below md, "Rayons" and "Découvrir" fold into native `<details>` with 44 px link rows. These links are already in the bottom bar and the category sheet.
+  From md, they stay open as columns. The hidden twin is `display:none`, so it is never read twice.
+- **Always visible:** the demo notice and "Le magasin" (address, phone numbers with 44 px targets on phones, "Infos pratiques").
+- **Footer height on a phone:** about 2.5 screens before, 760 px after (1,124 px with "Rayons" open).
+- **Home:** the "Voir et toucher avant d'acheter" block now runs straight into the footer. A `-mb-24` on its wrapper cancels the footer's top margin, so there is no light band
+  (checked on the production build: 0 px; other pages keep their 96 px margin).
+- **Tests:** new phone e2e. The lists are folded and unfold on tap with 44 px links, the store stays visible, and the store block meets the footer with no gap.
+- **Code review:** 0 findings.
+- **Results:** lint 0, typecheck pass, unit 153/153, `npm run test:e2e:prod` ×2: 238 pass, 0 failed, 0 server errors.
+

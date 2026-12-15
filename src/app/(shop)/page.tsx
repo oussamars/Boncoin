@@ -103,7 +103,8 @@ export default async function HomePage() {
       </Container>
 
       {store && (
-        <div className="mt-16 lg:mt-24">
+        // -mb-24 cancels the footer's top margin: the two navy blocks follow each other without a light band.
+        <div className="mt-16 -mb-24 lg:mt-24">
           <StoreVisit store={store} />
         </div>
       )}
